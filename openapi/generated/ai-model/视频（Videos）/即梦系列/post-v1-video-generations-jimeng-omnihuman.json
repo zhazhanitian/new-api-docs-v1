@@ -1,0 +1,269 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "jimeng-omnihuman-2.0",
+    "version": "2.0.0",
+    "description": "提交即梦 OmniHuman 2.0 口播视频任务。请求地址与统一视频接口相同：`POST /v1/video/generations`。\n\n用一张人物图片和一段音频生成 720p mp4。立即返回任务 ID，可通过 `GET /v1/video/generations/{task_id}` 查询。\n\n按生成视频的秒数计费。网关用音频时长预扣，音频必须短于 300 秒。\n"
+  },
+  "tags": [
+    {
+      "name": "视频（Videos）/即梦系列"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "使用 Bearer Token 认证。\n格式: `Authorization: Bearer sk-xxxxxx`\n"
+      }
+    }
+  },
+  "paths": {
+    "/v1/video/generations": {
+      "post": {
+        "tags": [
+          "视频（Videos）/即梦系列"
+        ],
+        "summary": "jimeng-omnihuman-2.0",
+        "description": "图片加音频生成口播视频。\n\n`metadata.content` 里必须正好有 1 个 `image_url` 和 1 个 `audio_url`。\n\n图片需小于 4096×4096、宽高比 0.4–2.5、小于 16 MB。音频为 MP3，短于 300 秒、小于 100 MB。地址可以不带文件后缀。\n\n`prompt` 可选。`watermark` 传了就原样交给上游；不传时上游默认加水印。",
+        "operationId": "createJimengOmniHumanVideo",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "model",
+                  "metadata"
+                ],
+                "description": "OmniHuman 2.0 请求",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "固定为 `jimeng-omnihuman-2.0`。",
+                    "enum": [
+                      "jimeng-omnihuman-2.0"
+                    ],
+                    "examples": [
+                      "jimeng-omnihuman-2.0"
+                    ]
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "description": "可选提示词，描述口播时的表情、动作和镜头。不传也可以提交。"
+                  },
+                  "watermark": {
+                    "type": "boolean",
+                    "description": "是否加水印。`true` 和 `false` 都会原样提交。不传该字段时，上游默认 `true`。",
+                    "examples": [
+                      true
+                    ]
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "required": [
+                      "content"
+                    ],
+                    "description": "素材。\n\n### 字段\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `content` | array | 正好 2 项：1 个 `image_url` 和 1 个 `audio_url` |\n\n### `content` 元素结构\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `type` | string | `image_url` 或 `audio_url`。各出现一次 |\n| `image_url.url` | string | 人物图片地址。小于 4096×4096，宽高比 0.4–2.5，小于 16 MB |\n| `audio_url.url` | string | 口播音频地址。MP3，短于 300 秒，小于 100 MB。地址可以不带文件后缀 |\n",
+                    "properties": {
+                      "content": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "description": "正好两项：一张人物图，一段音频。",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "image_url",
+                                "audio_url"
+                              ],
+                              "description": "`image_url` 或 `audio_url`。各出现一次。"
+                            },
+                            "image_url": {
+                              "type": "object",
+                              "description": "`type` 为 `image_url` 时必填。",
+                              "required": [
+                                "url"
+                              ],
+                              "properties": {
+                                "url": {
+                                  "type": "string",
+                                  "description": "人物图片地址。小于 4096×4096，宽高比 0.4–2.5，小于 16 MB。"
+                                }
+                              }
+                            },
+                            "audio_url": {
+                              "type": "object",
+                              "description": "`type` 为 `audio_url` 时必填。",
+                              "required": [
+                                "url"
+                              ],
+                              "properties": {
+                                "url": {
+                                  "type": "string",
+                                  "description": "口播音频地址。MP3，短于 300 秒，小于 100 MB。可以不带 `.mp3` 后缀。"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "examples": {
+                "omnihuman": {
+                  "summary": "图片加音频",
+                  "value": {
+                    "model": "jimeng-omnihuman-2.0",
+                    "prompt": "人物面对镜头进行自然、真实的口播演绎，表情放松，嘴部与音频同步。",
+                    "watermark": true,
+                    "metadata": {
+                      "content": [
+                        {
+                          "type": "image_url",
+                          "image_url": {
+                            "url": "https://example.com/portrait.jpg"
+                          }
+                        },
+                        {
+                          "type": "audio_url",
+                          "audio_url": {
+                            "url": "https://example.com/speech.mp3"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "任务已创建",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "任务 ID。查询时使用这个值。",
+                      "examples": [
+                        "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw"
+                      ]
+                    },
+                    "task_id": {
+                      "type": "string",
+                      "description": "与 `id` 相同。",
+                      "examples": [
+                        "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw"
+                      ]
+                    },
+                    "object": {
+                      "type": "string",
+                      "enum": [
+                        "video"
+                      ],
+                      "examples": [
+                        "video"
+                      ]
+                    },
+                    "model": {
+                      "type": "string",
+                      "examples": [
+                        "jimeng-omnihuman-2.0"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "queued"
+                      ],
+                      "description": "创建成功时为 `queued`。用 GET 接口轮询后续状态。",
+                      "examples": [
+                        "queued"
+                      ]
+                    },
+                    "progress": {
+                      "type": "integer",
+                      "examples": [
+                        0
+                      ]
+                    },
+                    "created_at": {
+                      "type": "integer",
+                      "description": "创建时间，Unix 秒。",
+                      "examples": [
+                        1764740000
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "id": "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw",
+                  "task_id": "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw",
+                  "object": "video",
+                  "model": "jimeng-omnihuman-2.0",
+                  "status": "queued",
+                  "progress": 0,
+                  "created_at": 1764740000
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数或素材时长不合法",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "examples": [
+                        "invalid_request"
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "例如缺少图片或音频、音频不短于 300 秒、读不出音频时长。",
+                      "examples": [
+                        "audio duration must be shorter than 300 seconds"
+                      ]
+                    },
+                    "data": {
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "code": "invalid_request",
+                  "message": "jimeng-omnihuman-2.0 requires one image_url and one audio_url",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

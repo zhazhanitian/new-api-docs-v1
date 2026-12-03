@@ -1,0 +1,264 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "jimeng-dreamactor-2.0",
+    "version": "2.0.0",
+    "description": "提交即梦动作模仿 2.0 任务。请求地址与统一视频接口相同：`POST /v1/video/generations`。\n\n用一张图片和一段模板视频生成 720p、25fps 的 mp4。没有提示词。立即返回任务 ID，可通过 `GET /v1/video/generations/{task_id}` 查询。\n\n按生成视频的秒数计费。网关用模板视频时长预扣，模板视频不能超过 30 秒。\n"
+  },
+  "tags": [
+    {
+      "name": "视频（Videos）/即梦系列"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "使用 Bearer Token 认证。\n格式: `Authorization: Bearer sk-xxxxxx`\n"
+      }
+    }
+  },
+  "paths": {
+    "/v1/video/generations": {
+      "post": {
+        "tags": [
+          "视频（Videos）/即梦系列"
+        ],
+        "summary": "jimeng-dreamactor-2.0",
+        "description": "图片加模板视频做动作模仿。\n\n`metadata.content` 里必须正好有 1 个 `image_url` 和 1 个 `video_url`。\n\n图片需 480×480 以上、1920×1080 以内、小于 4.7 MB。模板视频不超过 30 秒，支持 mp4、mov、webm，分辨率 200×200 以上、2K 以内。地址可以不带文件后缀。\n\n`metadata.cut_first_second` 传了就原样提交；不传时上游默认裁掉成片开头 1 秒。",
+        "operationId": "createJimengDreamActorVideo",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "model",
+                  "metadata"
+                ],
+                "description": "动作模仿 2.0 请求",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "固定为 `jimeng-dreamactor-2.0`。",
+                    "enum": [
+                      "jimeng-dreamactor-2.0"
+                    ],
+                    "examples": [
+                      "jimeng-dreamactor-2.0"
+                    ]
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "required": [
+                      "content"
+                    ],
+                    "description": "素材和可选开关。\n\n### 字段\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `cut_first_second` | boolean | 是否裁掉成片开头 1 秒。`true` 和 `false` 都会原样提交。不传时上游默认裁掉 |\n| `content` | array | 正好 2 项：1 个 `image_url` 和 1 个 `video_url` |\n\n### `content` 元素结构\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `type` | string | `image_url` 或 `video_url`。各出现一次 |\n| `image_url.url` | string | 人物图片地址。480×480 以上，1920×1080 以内，小于 4.7 MB |\n| `video_url.url` | string | 模板视频地址。mp4、mov 或 webm，不超过 30 秒，分辨率 200×200 以上、2K 以内。地址可以不带文件后缀 |\n",
+                    "properties": {
+                      "cut_first_second": {
+                        "type": "boolean",
+                        "description": "是否裁掉成片开头 1 秒。`true` 和 `false` 都会原样提交。不传该字段时，上游默认裁掉。",
+                        "examples": [
+                          false
+                        ]
+                      },
+                      "content": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "description": "正好两项：一张人物图，一段模板视频。",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "image_url",
+                                "video_url"
+                              ],
+                              "description": "`image_url` 或 `video_url`。各出现一次。"
+                            },
+                            "image_url": {
+                              "type": "object",
+                              "description": "`type` 为 `image_url` 时必填。",
+                              "required": [
+                                "url"
+                              ],
+                              "properties": {
+                                "url": {
+                                  "type": "string",
+                                  "description": "人物图片地址。480×480 以上，1920×1080 以内，小于 4.7 MB。"
+                                }
+                              }
+                            },
+                            "video_url": {
+                              "type": "object",
+                              "description": "`type` 为 `video_url` 时必填。",
+                              "required": [
+                                "url"
+                              ],
+                              "properties": {
+                                "url": {
+                                  "type": "string",
+                                  "description": "模板视频地址。mp4、mov 或 webm，不超过 30 秒。可以不带文件后缀。"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "examples": {
+                "dreamactor": {
+                  "summary": "图片加模板视频",
+                  "value": {
+                    "model": "jimeng-dreamactor-2.0",
+                    "metadata": {
+                      "cut_first_second": false,
+                      "content": [
+                        {
+                          "type": "image_url",
+                          "image_url": {
+                            "url": "https://example.com/person.jpg"
+                          }
+                        },
+                        {
+                          "type": "video_url",
+                          "video_url": {
+                            "url": "https://example.com/motion.mp4"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "任务已创建",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "任务 ID。查询时使用这个值。",
+                      "examples": [
+                        "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw"
+                      ]
+                    },
+                    "task_id": {
+                      "type": "string",
+                      "description": "与 `id` 相同。",
+                      "examples": [
+                        "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw"
+                      ]
+                    },
+                    "object": {
+                      "type": "string",
+                      "enum": [
+                        "video"
+                      ],
+                      "examples": [
+                        "video"
+                      ]
+                    },
+                    "model": {
+                      "type": "string",
+                      "examples": [
+                        "jimeng-dreamactor-2.0"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "queued"
+                      ],
+                      "description": "创建成功时为 `queued`。用 GET 接口轮询后续状态。",
+                      "examples": [
+                        "queued"
+                      ]
+                    },
+                    "progress": {
+                      "type": "integer",
+                      "examples": [
+                        0
+                      ]
+                    },
+                    "created_at": {
+                      "type": "integer",
+                      "description": "创建时间，Unix 秒。",
+                      "examples": [
+                        1764740000
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "id": "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw",
+                  "task_id": "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw",
+                  "object": "video",
+                  "model": "jimeng-dreamactor-2.0",
+                  "status": "queued",
+                  "progress": 0,
+                  "created_at": 1764740000
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数或素材时长不合法",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "examples": [
+                        "invalid_request"
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "例如缺少图片或模板视频、视频超过 30 秒、mp4 或 mov 读不出时长。",
+                      "examples": [
+                        "video duration must not exceed 30 seconds"
+                      ]
+                    },
+                    "data": {
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "code": "invalid_request",
+                  "message": "jimeng-dreamactor-2.0 requires one image_url and one video_url",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

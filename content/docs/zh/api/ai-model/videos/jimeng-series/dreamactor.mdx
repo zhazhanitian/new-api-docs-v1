@@ -1,0 +1,23 @@
+---
+title: jimeng-dreamactor-2.0
+description: 即梦动作模仿 2.0，图片加模板视频生成动作模仿视频
+full: true
+_openapi:
+  method: POST
+  toc: []
+  structuredData:
+    headings: []
+    contents:
+      - content: |
+          提交即梦动作模仿 2.0 任务。
+
+          请求地址与统一视频接口相同，参数以本页为准。
+---
+
+提交即梦动作模仿 2.0 任务。用一张图片和一段模板视频生成 720p、25fps 的 mp4。这个模型没有提示词。
+
+请求地址为 `POST /v1/video/generations`，完成后用 `GET /v1/video/generations/{task_id}` 查询。
+
+`metadata.content` 里要有 1 个 `image_url` 和 1 个 `video_url`。模板视频不能超过 30 秒。
+
+<APIPage document={"openapi/generated/ai-model/视频（Videos）/即梦系列/post-v1-video-generations-jimeng-dreamactor.json"} operations={[{"path":"/v1/video/generations","method":"post"}]} />
