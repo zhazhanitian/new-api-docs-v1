@@ -5,9 +5,12 @@ full: true
 
 从指定时间点续写已有音乐。产物是新的 `clip_id`。
 
-- `version` 为 `lyria-3-pro`（默认）或 `lyria-3.5`。
+- 版本有两种写法，已接入 `version` 的调用不用改。不传时默认 `lyria-3-pro`。
+  - 写在模型名里：`model` 用 `flowmusic-extend-lyria-3-pro` 或 `flowmusic-extend-lyria-3.5`，不要再传 `version`。
+  - 继续用字段：`model` 为 `flowmusic-extend`，另传 `version`（`lyria-3-pro` / `lyria-3.5`）。
+  - 两种都传时，`version` 必须和模型名里的版本一致，否则 400。
 - `extend_s` 最大 164 秒。`extend_from_s` 不能超过源片段时长。
 - 可选 `task_id` 只用于锁定原渠道，不会传给上游。
-- **提交接口**：`POST /v1/music/generations`，`model: "flowmusic-extend"`。
+- **提交接口**：`POST /v1/music/generations`。`model` 为 `flowmusic-extend`，或 `flowmusic-extend-lyria-3-pro`、`flowmusic-extend-lyria-3.5`。
 
 <APIPage document={"openapi/generated/ai-model/音频（Audio）/FlowMusic/post-v1-music-generations-flowmusic-extend.json"} operations={[{"path":"/v1/music/generations","method":"post"}]} />

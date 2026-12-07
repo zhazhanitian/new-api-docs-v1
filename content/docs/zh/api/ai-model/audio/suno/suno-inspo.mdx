@@ -5,10 +5,14 @@ full: true
 
 用 1–4 段公网音频作为灵感参考生成新歌。直接给 `audio_urls`，不走 `task_id`。
 
-- `version`：`v6` / `v6-wild` / `v6-mini`，默认 `v6`；与 `custom_model_id` 互斥。
+- 版本有两种写法，已接入 `version` 的调用不用改。省略时默认 `v6`。
+  - 写在模型名里：`model` 用 `suno-inspo-v6`、`suno-inspo-v6-wild` 或 `suno-inspo-v6-mini`，不要再传 `version`。
+  - 继续用字段：`model` 为 `suno-inspo`，另传 `version`（`v6` / `v6-wild` / `v6-mini`），省略默认 `v6`。
+  - 两种都传时，`version` 必须和模型名里的版本一致，否则 400。
+- `custom_model_id` 只能配 `model: "suno-inspo"`，并且不要传 `version`，也不要使用带版本的模型名。
 - 不要发送 `custom`、`instrumental`、`gpt_description`、`persona_id` 或目标时长。
 - 创意度字段为 `weirdness`。`max_mode=true` 按 2 倍计费；`variety: "max"` 不会开启 Max。
-- **提交接口**：`POST /v1/music/generations`，`model: "suno-inspo"`。
+- **提交接口**：`POST /v1/music/generations`。`model` 为 `suno-inspo`，或 `suno-inspo-v6`、`suno-inspo-v6-wild`、`suno-inspo-v6-mini`。
 - **任务查询**：`GET /v1/music/generations/{task_id}`。
 
 <APIPage document={"openapi/generated/ai-model/音频（Audio）/Suno/post-v1-music-generations-suno-inspo.json"} operations={[{"path":"/v1/music/generations","method":"post"}]} />

@@ -13,11 +13,15 @@ full: true
 
 本模型用 `style` 表示风格标签，不是其他模型的 `tags`。创意度字段是 `weirdness_constraint`，不是 `weirdness`。
 
-- `version`（`v6` / `v6-wild` / `v6-mini`）与 `custom_model_id` **至少提供一个，不能同时发送**。只用自定义模型时不要传 `version`。`persona_id` 与 `custom_model_id` 互斥。
+- 版本有两种写法，已接入 `version` 的调用不用改。
+  - 写在模型名里：`model` 用 `suno-music-v6`、`suno-music-v6-wild` 或 `suno-music-v6-mini`，不要再传 `version`。
+  - 继续用字段：`model` 为 `suno-music`，另传 `version`（`v6` / `v6-wild` / `v6-mini`）。
+  - 两种都传时，`version` 必须和模型名里的版本一致，否则 400。
+- `custom_model_id` 只能配 `model: "suno-music"`，并且不要传 `version`，也不要使用带版本的模型名。`persona_id` 与 `custom_model_id` 互斥。`suno-music` 仍须在 `version` 和 `custom_model_id` 里提供一个。
 - `custom=false` 时 `prompt` 必填（≤3000）；`custom=true` 且 `instrumental=false` 时 `prompt` 必填（歌词 ≤5000）；自定义纯音乐可省略歌词。
 - `max_mode=true` 要求 `custom=true`，按普通售价 **2 倍**计费。`variety: "max"` 不会触发 Max 计费。
 - `duration` 仅 `custom=true`，范围 10–360 秒。实际成品时长以任务结果为准。
-- **提交接口**：`POST /v1/music/generations`，`model: "suno-music"`。
+- **提交接口**：`POST /v1/music/generations`。`model` 为 `suno-music`，或 `suno-music-v6`、`suno-music-v6-wild`、`suno-music-v6-mini`。
 - **任务查询**：`GET /v1/music/generations/{task_id}`。完成后从 `result.music[]` 取 `audio_url`。
 
 <APIPage document={"openapi/generated/ai-model/音频（Audio）/Suno/post-v1-music-generations-suno-music.json"} operations={[{"path":"/v1/music/generations","method":"post"}]} />

@@ -7,7 +7,11 @@ Generate a song from an uploaded sample. The source **must** come from `suno-upl
 
 Submitted fields are validated even if unused. `gpt_description` is required when `custom=false`.
 
-- `version`: `v6` / `v6-wild` / `v6-mini`, default `v6`. Mutually exclusive with `custom_model_id`.
+- Pass the version in the model ID, or keep using `version`. Existing calls can stay unchanged. Omitting `version` on `suno-sample` defaults to `v6`.
+  - Model ID: `suno-sample-v6`, `suno-sample-v6-wild`, or `suno-sample-v6-mini`. Do not also send `version`.
+  - Field: `model` is `suno-sample`, plus optional `version` (`v6` / `v6-wild` / `v6-mini`).
+  - If both are sent, they must match or the request returns 400.
+- `custom_model_id` only works with `model: "suno-sample"`. Do not send `version` or a versioned model ID.
 - Target duration is not supported. `max_mode` requires custom mode and bills at 2×.
 
 <APIPage document={"openapi/generated/ai-model/音频（Audio）/Suno/post-v1-music-generations-suno-sample.json"} operations={[{"path":"/v1/music/generations","method":"post"}]} />

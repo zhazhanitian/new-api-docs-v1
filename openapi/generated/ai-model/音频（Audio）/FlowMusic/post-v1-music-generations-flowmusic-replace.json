@@ -3,7 +3,7 @@
   "info": {
     "title": "片段替换",
     "version": "1.0.0",
-    "description": "重生成 `start_s` 到 `end_s` 之间的片段。输出是整首新歌和新的 `clip_id`。\n\n- `end_s` 必须大于 `start_s`，且不能超过源片段时长。\n- `version` 为 `lyria-3-pro`（默认）或 `lyria-3.5`。\n- MAPI 只校验 `model`，其余字段原样转发。时长、强度、格式等取值由上游校验；上游拒绝时退回预扣。"
+    "description": "重生成 `start_s` 到 `end_s` 之间的片段。输出是整首新歌和新的 `clip_id`。\n\n- `end_s` 必须大于 `start_s`，且不能超过源片段时长。\n- `version` 为 `lyria-3-pro`（默认）或 `lyria-3.5`。\n- MAPI 只校验 `model`，其余字段原样转发。时长、强度、格式等取值由上游校验；上游拒绝时退回预扣。\n\n版本也可写在 `model` 中：`flowmusic-replace-lyria-3-pro`、`flowmusic-replace-lyria-3.5`。模型名已带版本时不要再传 `version`；与 `version` 同时发送时必须一致。"
   },
   "tags": [
     {
@@ -26,7 +26,7 @@
           "音频（Audio）/Flow Music"
         ],
         "summary": "片段替换",
-        "description": "重生成 `start_s` 到 `end_s` 之间的片段。输出是整首新歌和新的 `clip_id`。\n\n- `end_s` 必须大于 `start_s`，且不能超过源片段时长。\n- `version` 为 `lyria-3-pro`（默认）或 `lyria-3.5`。\n- MAPI 只校验 `model`，其余字段原样转发。时长、强度、格式等取值由上游校验；上游拒绝时退回预扣。",
+        "description": "重生成 `start_s` 到 `end_s` 之间的片段。输出是整首新歌和新的 `clip_id`。\n\n- `end_s` 必须大于 `start_s`，且不能超过源片段时长。\n- `version` 为 `lyria-3-pro`（默认）或 `lyria-3.5`。\n- MAPI 只校验 `model`，其余字段原样转发。时长、强度、格式等取值由上游校验；上游拒绝时退回预扣。\n\n版本也可写在 `model` 中：`flowmusic-replace-lyria-3-pro`、`flowmusic-replace-lyria-3.5`。模型名已带版本时不要再传 `version`；与 `version` 同时发送时必须一致。",
         "operationId": "flowmusic-replace",
         "security": [
           {
@@ -42,10 +42,15 @@
                 "properties": {
                   "model": {
                     "type": "string",
-                    "const": "flowmusic-replace",
-                    "description": "固定填写 `flowmusic-replace`。",
+                    "description": "`flowmusic-replace-lyria-3-pro`、`flowmusic-replace-lyria-3.5` 已包含版本，不要再传 `version`。`flowmusic-replace` 可省略 `version`（默认 `lyria-3-pro`），或显式传入 `lyria-3-pro` / `lyria-3.5`。",
                     "examples": [
+                      "flowmusic-replace-lyria-3-pro",
                       "flowmusic-replace"
+                    ],
+                    "enum": [
+                      "flowmusic-replace",
+                      "flowmusic-replace-lyria-3-pro",
+                      "flowmusic-replace-lyria-3.5"
                     ]
                   },
                   "version": {
@@ -55,7 +60,7 @@
                       "lyria-3.5"
                     ],
                     "default": "lyria-3-pro",
-                    "description": "模型版本。`lyria-3-pro` 为 Lyria 3 Pro，`lyria-3.5` 为 Lyria 3.5。不传时默认 `lyria-3-pro`。两个版本字段相同。",
+                    "description": "模型版本。`lyria-3-pro` 为 Lyria 3 Pro，`lyria-3.5` 为 Lyria 3.5。仅 `model` 为原模型 ID 时使用，不传默认 `lyria-3-pro`。模型名已带版本时省略；若仍传入，必须与模型名中的版本一致。两个版本字段相同。",
                     "examples": [
                       "lyria-3-pro",
                       "lyria-3.5"
@@ -105,6 +110,16 @@
                 ]
               },
               "examples": {
+                "flowmusic-replace-by-model-id": {
+                  "summary": "模型名指定版本",
+                  "value": {
+                    "model": "flowmusic-replace-lyria-3.5",
+                    "clip_id": "abc123-def456",
+                    "start_s": 10,
+                    "end_s": 20,
+                    "instruction": "替换为钢琴版本"
+                  }
+                },
                 "default": {
                   "summary": "把 10–20 秒换成钢琴",
                   "value": {

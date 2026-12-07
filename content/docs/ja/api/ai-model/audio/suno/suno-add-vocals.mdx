@@ -7,7 +7,11 @@ full: true
 
 送信したフィールドは、現在のモードで使われなくても検証されます。`custom=false` のとき `gpt_description` は必須です。
 
-- `version`: `v6` / `v6-wild` / `v6-mini`、デフォルト `v6`。`custom_model_id` と互斥。
+- バージョンはモデル ID に含めるか、従来どおり `version` で指定します。既存の呼び出しはそのまま使えます。`suno-add-vocals` で `version` を省略するとデフォルトは `v6` です。
+  - モデル ID: `suno-add-vocals-v6`、`suno-add-vocals-v6-wild`、`suno-add-vocals-v6-mini`。`version` は送らない。
+  - フィールド: `model` は `suno-add-vocals`、任意で `version`（`v6` / `v6-wild` / `v6-mini`）。
+  - 両方送る場合は一致が必要です。不一致は 400。
+- `custom_model_id` は `model: "suno-add-vocals"` のみ。`version` やバージョン付きモデル ID とは併用できません。
 - 非対応: `auto_lyrics`、`persona_id`、`instrumental`、目標尺。
 - `max_mode` はカスタムモード必須、通常価格の 2 倍。新規は `weirdness` を使います。
 

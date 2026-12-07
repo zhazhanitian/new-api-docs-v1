@@ -37,7 +37,11 @@ Submitted fields are validated even if the current mode does not use them. They 
 }
 ```
 
-- `version`: `v6` / `v6-wild` / `v6-mini`, default `v6`. Mutually exclusive with `custom_model_id`.
+- Pass the version in the model ID, or keep using `version`. Existing calls can stay unchanged. Omitting `version` on `suno-cover` defaults to `v6`.
+  - Model ID: `suno-cover-v6`, `suno-cover-v6-wild`, or `suno-cover-v6-mini`. Do not also send `version`.
+  - Field: `model` is `suno-cover`, plus optional `version` (`v6` / `v6-wild` / `v6-mini`).
+  - If both are sent, they must match or the request returns 400.
+- `custom_model_id` only works with `model: "suno-cover"`. Do not send `version` or a versioned model ID.
 - `max_mode` requires custom mode and bills at 2×.
 
 <APIPage document={"openapi/generated/ai-model/音频（Audio）/Suno/post-v1-music-generations-suno-cover.json"} operations={[{"path":"/v1/music/generations","method":"post"}]} />

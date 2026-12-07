@@ -3,6 +3,11 @@ title: 音楽生成
 full: true
 ---
 
-`POST /v1/music/generations` に `model: "flowmusic"` を指定して 1 曲生成します。`version` は `lyria-3-pro`（デフォルト、Lyria 3 Pro）または `lyria-3.5` です。フィールドは同じです。
+`POST /v1/music/generations` で 1 曲生成します。フィールドは同じです。
+
+- バージョンはモデル ID に含めるか、従来どおり `version` で指定します。既存の呼び出しはそのまま使えます。`flowmusic` で `version` を省略するとデフォルトは `lyria-3-pro` です。
+  - モデル ID: `flowmusic-lyria-3-pro` または `flowmusic-lyria-3.5`。`version` は送らない。
+  - フィールド: `model` は `flowmusic`、任意で `version`（`lyria-3-pro` / `lyria-3.5`）。
+  - 両方送る場合は一致が必要です。不一致は 400。
 
 <APIPage document={"openapi/generated/ai-model/音频（Audio）/FlowMusic/post-v1-music-generations-flowmusic.json"} operations={[{"path":"/v1/music/generations","method":"post"}]} />

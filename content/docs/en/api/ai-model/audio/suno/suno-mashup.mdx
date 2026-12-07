@@ -7,7 +7,11 @@ Mash up two existing songs. `task_ids` must contain exactly 2 IDs; optional `aud
 
 Submitted fields are validated even if unused. `gpt_description` is required when `custom=false`. `prompt` is required when `custom=true` and `instrumental=false`.
 
-- `version`: `v6` / `v6-wild` / `v6-mini`, default `v6`. `custom_model_id` is mutually exclusive with `version` and `persona_id`.
+- Pass the version in the model ID, or keep using `version`. Existing calls can stay unchanged. Omitting `version` on `suno-mashup` defaults to `v6`.
+  - Model ID: `suno-mashup-v6`, `suno-mashup-v6-wild`, or `suno-mashup-v6-mini`. Do not also send `version`.
+  - Field: `model` is `suno-mashup`, plus optional `version` (`v6` / `v6-wild` / `v6-mini`).
+  - If both are sent, they must match or the request returns 400.
+- `custom_model_id` only works with `model: "suno-mashup"`. Do not send `version` or a versioned model ID. `persona_id` cannot be combined with `custom_model_id`.
 - Target duration is not supported. `max_mode` requires custom mode and bills at 2×.
 
 <APIPage document={"openapi/generated/ai-model/音频（Audio）/Suno/post-v1-music-generations-suno-mashup.json"} operations={[{"path":"/v1/music/generations","method":"post"}]} />

@@ -3,10 +3,12 @@
   "info": {
     "title": "续写延长",
     "version": "1.0.0",
-    "description": "在已有歌曲的某个时间点之后续写延长。必填 `task_id` + `continue_at`（≥1 秒，支持小数）。`custom` 省略默认 `true`；仅显式 `custom=false` 时用 `gpt_description`。版本 `v6` / `v6-wild` / `v6-mini`。"
+    "description": "在已有歌曲的某个时间点之后续写延长。必填 `task_id` + `continue_at`（≥1 秒，支持小数）。`custom` 省略默认 `true`；仅显式 `custom=false` 时用 `gpt_description`。版本 `v6` / `v6-wild` / `v6-mini`。\n\n版本也可写在 `model` 中：`suno-extend-v6`、`suno-extend-v6-wild`、`suno-extend-v6-mini`。模型名已带版本时不要再传 `version`；与 `version` 同时发送时必须一致。"
   },
   "tags": [
-    { "name": "音频（Audio）/Suno" }
+    {
+      "name": "音频（Audio）/Suno"
+    }
   ],
   "components": {
     "securitySchemes": {
@@ -20,11 +22,17 @@
   "paths": {
     "/v1/music/generations": {
       "post": {
-        "tags": ["音频（Audio）/Suno"],
+        "tags": [
+          "音频（Audio）/Suno"
+        ],
         "summary": "续写延长",
-        "description": "在已有歌曲的某个时间点之后续写延长。源音轨用 `task_id` + `audio_index`（1-based，默认 1）。\n\n- `continue_at` 必填 number，必须 ≥1 且小于源音轨实际时长，支持小数秒。\n- `custom` 可选，省略默认 `true`（按 `prompt` 歌词续写）；只有显式 `custom=false` 时才用 `gpt_description`。\n- `version`：`v6` / `v6-wild` / `v6-mini`，省略默认 `v6`；与 `custom_model_id` 互斥。\n- `max_mode` 启用时要求 `custom=true`，2 倍计费。`duration_s` 仅 `custom=true`。新请求用 `weirdness`。\n- 完成后在 `result.music[]` 取延长后的 `audio_url`。",
+        "description": "在已有歌曲的某个时间点之后续写延长。源音轨用 `task_id` + `audio_index`（1-based，默认 1）。\n\n- `continue_at` 必填 number，必须 ≥1 且小于源音轨实际时长，支持小数秒。\n- `custom` 可选，省略默认 `true`（按 `prompt` 歌词续写）；只有显式 `custom=false` 时才用 `gpt_description`。\n- `version`：`v6` / `v6-wild` / `v6-mini`，省略默认 `v6`；与 `custom_model_id` 互斥。\n- `max_mode` 启用时要求 `custom=true`，2 倍计费。`duration_s` 仅 `custom=true`。新请求用 `weirdness`。\n- 完成后在 `result.music[]` 取延长后的 `audio_url`。\n\n版本也可写在 `model` 中：`suno-extend-v6`、`suno-extend-v6-wild`、`suno-extend-v6-mini`。模型名已带版本时不要再传 `version`；与 `version` 同时发送时必须一致。",
         "operationId": "suno-extend",
-        "security": [{ "BearerAuth": [] }],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -34,9 +42,17 @@
                 "properties": {
                   "model": {
                     "type": "string",
-                    "const": "suno-extend",
-                    "description": "固定填写 `suno-extend`。",
-                    "examples": ["suno-extend"]
+                    "description": "`suno-extend-v6`、`suno-extend-v6-wild`、`suno-extend-v6-mini` 已包含版本，不要再传 `version`。`suno-extend` 可另传 `version`（省略默认 `v6`），或改用 `custom_model_id`。",
+                    "examples": [
+                      "suno-extend-v6",
+                      "suno-extend"
+                    ],
+                    "enum": [
+                      "suno-extend",
+                      "suno-extend-v6",
+                      "suno-extend-v6-wild",
+                      "suno-extend-v6-mini"
+                    ]
                   },
                   "task_id": {
                     "type": "string",
@@ -53,13 +69,17 @@
                   },
                   "version": {
                     "type": "string",
-                    "enum": ["v6", "v6-wild", "v6-mini"],
+                    "enum": [
+                      "v6",
+                      "v6-wild",
+                      "v6-mini"
+                    ],
                     "default": "v6",
-                    "description": "公共版本，省略默认 `v6`。使用 `custom_model_id` 时省略。"
+                    "description": "公共版本：`v6` / `v6-wild` / `v6-mini`。仅 `model` 为原模型 ID 时使用，省略默认 `v6`。模型名已带版本时省略；若仍传入，必须与模型名中的版本一致。使用 `custom_model_id` 时省略。"
                   },
                   "custom_model_id": {
                     "type": "string",
-                    "description": "自定义模型 UUID。与 `version`、`persona_id` 互斥。"
+                    "description": "自定义模型 UUID。与 `version`、`persona_id` 互斥。不能与带版本的模型名同时使用，此时 `model` 必须是原模型 ID。"
                   },
                   "custom": {
                     "type": "boolean",
@@ -74,28 +94,108 @@
                     "type": "string",
                     "description": "灵感提示词，仅显式 `custom=false` 时生效。"
                   },
-                  "title": { "type": "string", "description": "标题。仅 `custom=true` 时生效。" },
-                  "tags": { "type": "string", "description": "风格标签。仅 `custom=true` 时生效。" },
-                  "negative_tags": { "type": "string", "description": "排除的风格标签。仅 `custom=true` 时生效。" },
+                  "title": {
+                    "type": "string",
+                    "description": "标题。仅 `custom=true` 时生效。"
+                  },
+                  "tags": {
+                    "type": "string",
+                    "description": "风格标签。仅 `custom=true` 时生效。"
+                  },
+                  "negative_tags": {
+                    "type": "string",
+                    "description": "排除的风格标签。仅 `custom=true` 时生效。"
+                  },
                   "vocal_gender": {
                     "type": "string",
-                    "enum": ["Male", "Female"],
+                    "enum": [
+                      "Male",
+                      "Female"
+                    ],
                     "description": "人声性别。两种模式均生效。"
                   },
-                  "style_weight": { "type": "number", "minimum": 0, "maximum": 1, "description": "风格权重 0.00–1.00。仅 `custom=true` 时生效。" },
-                  "weirdness": { "type": "number", "minimum": 0, "maximum": 1, "description": "创意度。新请求用本字段；兼容 `weirdness_constraint`。" },
-                  "weirdness_constraint": { "type": "number", "minimum": 0, "maximum": 1, "description": "`weirdness` 的兼容旧名。" },
-                  "audio_weight": { "type": "number", "minimum": 0, "maximum": 1, "description": "音频权重。仅 `custom=true` 时生效。" },
-                  "auto_lyrics": { "type": "boolean", "description": "对输入歌词二次创作。仅 `custom=true` 时生效。" },
-                  "persona_id": { "type": "string", "description": "Persona ID。仅 `custom=true`，与 `custom_model_id` 互斥。" },
-                  "duration_s": { "type": "number", "minimum": 10, "maximum": 360, "description": "目标时长 10–360 秒，仅 `custom=true`。" },
-                  "variety": { "type": "string", "enum": ["off", "normal", "high", "extra", "max"], "description": "风格变化程度，可省略。" },
-                  "max_mode": { "type": "boolean", "default": false, "description": "Max 模式。启用要求 `custom=true`，按 2 倍计费。" },
-                  "audio_format": { "type": "string", "enum": ["mp3", "m4a", "wav"], "description": "输出音频格式。" }
+                  "style_weight": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "风格权重 0.00–1.00。仅 `custom=true` 时生效。"
+                  },
+                  "weirdness": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "创意度。新请求用本字段；兼容 `weirdness_constraint`。"
+                  },
+                  "weirdness_constraint": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "`weirdness` 的兼容旧名。"
+                  },
+                  "audio_weight": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "音频权重。仅 `custom=true` 时生效。"
+                  },
+                  "auto_lyrics": {
+                    "type": "boolean",
+                    "description": "对输入歌词二次创作。仅 `custom=true` 时生效。"
+                  },
+                  "persona_id": {
+                    "type": "string",
+                    "description": "Persona ID。仅 `custom=true`，与 `custom_model_id` 互斥。"
+                  },
+                  "duration_s": {
+                    "type": "number",
+                    "minimum": 10,
+                    "maximum": 360,
+                    "description": "目标时长 10–360 秒，仅 `custom=true`。"
+                  },
+                  "variety": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "normal",
+                      "high",
+                      "extra",
+                      "max"
+                    ],
+                    "description": "风格变化程度，可省略。"
+                  },
+                  "max_mode": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Max 模式。启用要求 `custom=true`，按 2 倍计费。"
+                  },
+                  "audio_format": {
+                    "type": "string",
+                    "enum": [
+                      "mp3",
+                      "m4a",
+                      "wav"
+                    ],
+                    "description": "输出音频格式。"
+                  }
                 },
-                "required": ["model", "task_id", "continue_at"]
+                "required": [
+                  "model",
+                  "task_id",
+                  "continue_at"
+                ]
               },
               "examples": {
+                "suno-extend-by-model-id": {
+                  "summary": "模型名指定版本",
+                  "value": {
+                    "model": "suno-extend-v6",
+                    "task_id": "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw",
+                    "audio_index": 1,
+                    "continue_at": 120,
+                    "custom": true,
+                    "prompt": "[Outro]\n我们一起走向远方"
+                  }
+                },
                 "suno-extend": {
                   "summary": "续写延长",
                   "value": {
@@ -120,26 +220,55 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code": { "type": "integer", "examples": [200] },
-                    "message": { "type": "string", "examples": ["success"] },
+                    "code": {
+                      "type": "integer",
+                      "examples": [
+                        200
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "examples": [
+                        "success"
+                      ]
+                    },
                     "data": {
                       "type": "array",
                       "items": {
                         "type": "object",
                         "properties": {
-                          "status": { "type": "string", "enum": ["submitted"] },
-                          "task_id": { "type": "string", "description": "MAPI 公开任务 ID。" }
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "submitted"
+                            ]
+                          },
+                          "task_id": {
+                            "type": "string",
+                            "description": "MAPI 公开任务 ID。"
+                          }
                         },
-                        "required": ["status", "task_id"]
+                        "required": [
+                          "status",
+                          "task_id"
+                        ]
                       }
                     }
                   },
-                  "required": ["code", "data"]
+                  "required": [
+                    "code",
+                    "data"
+                  ]
                 },
                 "example": {
                   "code": 200,
                   "message": "success",
-                  "data": [{ "status": "submitted", "task_id": "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw" }]
+                  "data": [
+                    {
+                      "status": "submitted",
+                      "task_id": "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw"
+                    }
+                  ]
                 }
               }
             }
@@ -151,13 +280,29 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code": { "type": "string", "examples": ["invalid_request"] },
-                    "message": { "type": "string" },
-                    "data": { "description": "错误附加数据，可为空" }
+                    "code": {
+                      "type": "string",
+                      "examples": [
+                        "invalid_request"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "description": "错误附加数据，可为空"
+                    }
                   },
-                  "required": ["code", "message"]
+                  "required": [
+                    "code",
+                    "message"
+                  ]
                 },
-                "example": { "code": "invalid_request", "message": "continue_at is required", "data": null }
+                "example": {
+                  "code": "invalid_request",
+                  "message": "continue_at is required",
+                  "data": null
+                }
               }
             }
           }

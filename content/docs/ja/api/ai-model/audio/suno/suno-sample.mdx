@@ -7,7 +7,11 @@ full: true
 
 送信したフィールドは使われなくても検証されます。`custom=false` のとき `gpt_description` は必須です。
 
-- `version`: `v6` / `v6-wild` / `v6-mini`、デフォルト `v6`。`custom_model_id` と互斥。
+- バージョンはモデル ID に含めるか、従来どおり `version` で指定します。既存の呼び出しはそのまま使えます。`suno-sample` で `version` を省略するとデフォルトは `v6` です。
+  - モデル ID: `suno-sample-v6`、`suno-sample-v6-wild`、`suno-sample-v6-mini`。`version` は送らない。
+  - フィールド: `model` は `suno-sample`、任意で `version`（`v6` / `v6-wild` / `v6-mini`）。
+  - 両方送る場合は一致が必要です。不一致は 400。
+- `custom_model_id` は `model: "suno-sample"` のみ。`version` やバージョン付きモデル ID とは併用できません。
 - 目標尺は非対応。`max_mode` はカスタムモード必須、通常価格の 2 倍。
 
 <APIPage document={"openapi/generated/ai-model/音频（Audio）/Suno/post-v1-music-generations-suno-sample.json"} operations={[{"path":"/v1/music/generations","method":"post"}]} />

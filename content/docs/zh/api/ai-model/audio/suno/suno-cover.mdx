@@ -37,9 +37,13 @@ full: true
 }
 ```
 
-- `version`：`v6` / `v6-wild` / `v6-mini`，默认 `v6`；与 `custom_model_id` 互斥。
+- 版本有两种写法，已接入 `version` 的调用不用改。省略时默认 `v6`。
+  - 写在模型名里：`model` 用 `suno-cover-v6`、`suno-cover-v6-wild` 或 `suno-cover-v6-mini`，不要再传 `version`。
+  - 继续用字段：`model` 为 `suno-cover`，另传 `version`（`v6` / `v6-wild` / `v6-mini`），省略默认 `v6`。
+  - 两种都传时，`version` 必须和模型名里的版本一致，否则 400。
+- `custom_model_id` 只能配 `model: "suno-cover"`，并且不要传 `version`，也不要使用带版本的模型名。
 - `max_mode` 要求自定义模式，2 倍计费。`duration_s` 仅自定义。
-- **提交接口**：`POST /v1/music/generations`，`model: "suno-cover"`。
+- **提交接口**：`POST /v1/music/generations`。`model` 为 `suno-cover`，或 `suno-cover-v6`、`suno-cover-v6-wild`、`suno-cover-v6-mini`。
 - **任务查询**：`GET /v1/music/generations/{task_id}`。
 
 <APIPage document={"openapi/generated/ai-model/音频（Audio）/Suno/post-v1-music-generations-suno-cover.json"} operations={[{"path":"/v1/music/generations","method":"post"}]} />

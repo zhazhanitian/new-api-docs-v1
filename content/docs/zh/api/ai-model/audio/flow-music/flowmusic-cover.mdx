@@ -5,6 +5,10 @@ full: true
 
 对整首歌做风格改编。`strength` 取 0 到 1，越大改动越大。产物是新的 `clip_id`。
 
-- **提交接口**：`POST /v1/music/generations`，`model: "flowmusic-cover"`。
+- 版本有两种写法，已接入 `version` 的调用不用改。不传时默认 `lyria-3-pro`。
+  - 写在模型名里：`model` 用 `flowmusic-cover-lyria-3-pro` 或 `flowmusic-cover-lyria-3.5`，不要再传 `version`。
+  - 继续用字段：`model` 为 `flowmusic-cover`，另传 `version`（`lyria-3-pro` / `lyria-3.5`）。
+  - 两种都传时，`version` 必须和模型名里的版本一致，否则 400。
+- **提交接口**：`POST /v1/music/generations`。`model` 为 `flowmusic-cover`，或 `flowmusic-cover-lyria-3-pro`、`flowmusic-cover-lyria-3.5`。
 
 <APIPage document={"openapi/generated/ai-model/音频（Audio）/FlowMusic/post-v1-music-generations-flowmusic-cover.json"} operations={[{"path":"/v1/music/generations","method":"post"}]} />

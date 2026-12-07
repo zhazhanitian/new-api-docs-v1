@@ -7,10 +7,14 @@ full: true
 
 - 必填 `audio_url`（公网 HTTP(S) 直链，建议不超过 8 分钟）和 `continue_at`（≥1 秒且严格小于源时长）。不要传本地路径或 `blob:` URL。
 - 固定自定义模式：不要发送 `custom`、`instrumental` 或 `gpt_description`。
-- `version` 仅支持 `v6` / `v6-wild` / `v6-mini`，省略默认 `v6`。使用 `custom_model_id` 时省略 `version`；`custom_model_id` 与 `persona_id` 互斥。
+- 版本有两种写法，已接入 `version` 的调用不用改。省略时默认 `v6`。
+  - 写在模型名里：`model` 用 `suno-upload-extend-v6`、`suno-upload-extend-v6-wild` 或 `suno-upload-extend-v6-mini`，不要再传 `version`。
+  - 继续用字段：`model` 为 `suno-upload-extend`，另传 `version`（`v6` / `v6-wild` / `v6-mini`），省略默认 `v6`。
+  - 两种都传时，`version` 必须和模型名里的版本一致，否则 400。
+- `custom_model_id` 只能配 `model: "suno-upload-extend"`，并且不要传 `version`，也不要使用带版本的模型名。`persona_id` 与 `custom_model_id` 互斥。
 - `duration_s` 目标时长 10–360 秒，实际成品时长以任务结果为准。`max_mode=true` 按普通售价的 2 倍计费。
 
-- **提交接口**：统一通过 `POST /v1/music/generations` 提交，使用 `model: "suno-upload-extend"` 选择此能力。
+- **提交接口**：统一通过 `POST /v1/music/generations` 提交，`model` 为 `suno-upload-extend`，或 `suno-upload-extend-v6`、`suno-upload-extend-v6-wild`、`suno-upload-extend-v6-mini`。
 - **任务查询**：提交返回 `task_id`，通过 `GET /v1/music/generations/{task_id}` 获取任务状态和结果。
 
 <APIPage document={"openapi/generated/ai-model/音频（Audio）/Suno/post-v1-music-generations-suno-upload-extend.json"} operations={[{"path":"/v1/music/generations","method":"post"}]} />

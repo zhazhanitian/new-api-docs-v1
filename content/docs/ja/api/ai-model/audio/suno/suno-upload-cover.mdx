@@ -5,4 +5,10 @@ full: true
 
 `POST /v1/music/generations` に `model: "suno-upload-cover"` を指定して送信します。公開 `audio_url` が必要で、先に `suno-upload` を呼ぶ必要はありません。
 
+- バージョンはモデル ID に含めるか、従来どおり `version` で指定します。既存の呼び出しはそのまま使えます。`suno-upload-cover` で `version` を省略するとデフォルトは `v6` です。
+  - モデル ID: `suno-upload-cover-v6`、`suno-upload-cover-v6-wild`、`suno-upload-cover-v6-mini`。`version` は送らない。
+  - フィールド: `model` は `suno-upload-cover`、任意で `version`（`v6` / `v6-wild` / `v6-mini`）。
+  - 両方送る場合は一致が必要です。不一致は 400。
+- `custom_model_id` は `model: "suno-upload-cover"` のみ。`version` やバージョン付きモデル ID とは併用できません。`persona_id` とも併用できません。
+
 <APIPage document={"openapi/generated/ai-model/音频（Audio）/Suno/post-v1-music-generations-suno-upload-cover.json"} operations={[{"path":"/v1/music/generations","method":"post"}]} />

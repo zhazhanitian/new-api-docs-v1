@@ -3,9 +3,13 @@
   "info": {
     "title": "上传音频并延伸",
     "version": "1.0.0",
-    "description": "上传公网音频 URL，并从指定位置使用 Suno V6 延伸歌曲。直接延伸公开音频，无需先调用 `suno-upload`。接口固定使用自定义模式，不要发送 `custom`、`instrumental` 或 `gpt_description`。"
+    "description": "上传公网音频 URL，并从指定位置使用 Suno V6 延伸歌曲。直接延伸公开音频，无需先调用 `suno-upload`。接口固定使用自定义模式，不要发送 `custom`、`instrumental` 或 `gpt_description`。\n\n版本也可写在 `model` 中：`suno-upload-extend-v6`、`suno-upload-extend-v6-wild`、`suno-upload-extend-v6-mini`。模型名已带版本时不要再传 `version`；与 `version` 同时发送时必须一致。"
   },
-  "tags": [{ "name": "音频（Audio）/Suno" }],
+  "tags": [
+    {
+      "name": "音频（Audio）/Suno"
+    }
+  ],
   "components": {
     "securitySchemes": {
       "BearerAuth": {
@@ -18,11 +22,17 @@
   "paths": {
     "/v1/music/generations": {
       "post": {
-        "tags": ["音频（Audio）/Suno"],
+        "tags": [
+          "音频（Audio）/Suno"
+        ],
         "summary": "上传音频并延伸",
-        "description": "上传公网音频 URL，并从指定位置使用 Suno V6 延伸歌曲。\n\n- 直接延伸公开音频，无需先调用 `suno-upload`。必填 `audio_url`（公网 HTTP(S) 直链，建议不超过 8 分钟）和 `continue_at`（≥1 秒，且严格小于源音频实际时长）。本地路径与 `blob:` URL 不可用。\n- **固定自定义模式**：不要发送 `custom`、`instrumental` 或 `gpt_description`。\n- `version`：`v6` / `v6-wild` / `v6-mini`，省略默认 `v6`。使用 `custom_model_id` 时省略 `version`。\n- `custom_model_id` 与 `version`、`persona_id` 互斥。\n- `prompt` 为延伸段歌词，不超过 5000 个字符；省略时按纯音乐延伸。`duration_s` 目标时长 10–360 秒，实际成品时长以任务结果为准。\n- `max_mode=true` 按普通售价的 2 倍计费。\n- 通过 `GET /v1/music/generations/{task_id}` 轮询。",
+        "description": "上传公网音频 URL，并从指定位置使用 Suno V6 延伸歌曲。\n\n- 直接延伸公开音频，无需先调用 `suno-upload`。必填 `audio_url`（公网 HTTP(S) 直链，建议不超过 8 分钟）和 `continue_at`（≥1 秒，且严格小于源音频实际时长）。本地路径与 `blob:` URL 不可用。\n- **固定自定义模式**：不要发送 `custom`、`instrumental` 或 `gpt_description`。\n- `version`：`v6` / `v6-wild` / `v6-mini`，省略默认 `v6`。使用 `custom_model_id` 时省略 `version`。\n- `custom_model_id` 与 `version`、`persona_id` 互斥。\n- `prompt` 为延伸段歌词，不超过 5000 个字符；省略时按纯音乐延伸。`duration_s` 目标时长 10–360 秒，实际成品时长以任务结果为准。\n- `max_mode=true` 按普通售价的 2 倍计费。\n- 通过 `GET /v1/music/generations/{task_id}` 轮询。\n\n版本也可写在 `model` 中：`suno-upload-extend-v6`、`suno-upload-extend-v6-wild`、`suno-upload-extend-v6-mini`。模型名已带版本时不要再传 `version`；与 `version` 同时发送时必须一致。",
         "operationId": "suno-upload-extend",
-        "security": [{ "BearerAuth": [] }],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -32,9 +42,17 @@
                 "properties": {
                   "model": {
                     "type": "string",
-                    "const": "suno-upload-extend",
-                    "description": "固定填写 `suno-upload-extend`。",
-                    "examples": ["suno-upload-extend"]
+                    "description": "`suno-upload-extend-v6`、`suno-upload-extend-v6-wild`、`suno-upload-extend-v6-mini` 已包含版本，不要再传 `version`。`suno-upload-extend` 可另传 `version`（省略默认 `v6`），或改用 `custom_model_id`。",
+                    "examples": [
+                      "suno-upload-extend-v6",
+                      "suno-upload-extend"
+                    ],
+                    "enum": [
+                      "suno-upload-extend",
+                      "suno-upload-extend-v6",
+                      "suno-upload-extend-v6-wild",
+                      "suno-upload-extend-v6-mini"
+                    ]
                   },
                   "audio_url": {
                     "type": "string",
@@ -48,13 +66,17 @@
                   },
                   "version": {
                     "type": "string",
-                    "enum": ["v6", "v6-wild", "v6-mini"],
+                    "enum": [
+                      "v6",
+                      "v6-wild",
+                      "v6-mini"
+                    ],
                     "default": "v6",
-                    "description": "公共版本：`v6` / `v6-wild` / `v6-mini`。省略默认 `v6`。使用 `custom_model_id` 时省略。"
+                    "description": "公共版本：`v6` / `v6-wild` / `v6-mini`。仅 `model` 为原模型 ID 时使用，省略默认 `v6`。模型名已带版本时省略；若仍传入，必须与模型名中的版本一致。使用 `custom_model_id` 时省略。"
                   },
                   "custom_model_id": {
                     "type": "string",
-                    "description": "创建模型任务返回的完整 UUID。与 `version`、`persona_id` 互斥。"
+                    "description": "创建模型任务返回的完整 UUID。与 `version`、`persona_id` 互斥。不能与带版本的模型名同时使用，此时 `model` 必须是原模型 ID。"
                   },
                   "prompt": {
                     "type": "string",
@@ -99,7 +121,10 @@
                   },
                   "vocal_gender": {
                     "type": "string",
-                    "enum": ["Male", "Female"],
+                    "enum": [
+                      "Male",
+                      "Female"
+                    ],
                     "description": "人声性别：`Male` / `Female`。"
                   },
                   "persona_id": {
@@ -114,7 +139,13 @@
                   },
                   "variety": {
                     "type": "string",
-                    "enum": ["off", "normal", "high", "extra", "max"],
+                    "enum": [
+                      "off",
+                      "normal",
+                      "high",
+                      "extra",
+                      "max"
+                    ],
                     "description": "风格变化程度：`off` / `normal` / `high` / `extra` / `max`。"
                   },
                   "max_mode": {
@@ -124,13 +155,34 @@
                   },
                   "audio_format": {
                     "type": "string",
-                    "enum": ["mp3", "m4a", "wav"],
+                    "enum": [
+                      "mp3",
+                      "m4a",
+                      "wav"
+                    ],
                     "description": "输出格式：`mp3` / `m4a` / `wav`。"
                   }
                 },
-                "required": ["model", "audio_url", "continue_at"]
+                "required": [
+                  "model",
+                  "audio_url",
+                  "continue_at"
+                ]
               },
               "examples": {
+                "suno-upload-extend-by-model-id": {
+                  "summary": "模型名指定版本",
+                  "value": {
+                    "model": "suno-upload-extend-v6",
+                    "audio_url": "https://example.com/reference.wav",
+                    "continue_at": 30,
+                    "prompt": "[Outro]\n下一段旅途，我们一起走",
+                    "tags": "acoustic pop",
+                    "duration_s": 60,
+                    "max_mode": true,
+                    "audio_format": "mp3"
+                  }
+                },
                 "suno-upload-extend": {
                   "summary": "上传音频并延伸",
                   "value": {
@@ -157,27 +209,56 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code": { "type": "integer", "description": "响应状态码。", "examples": [200] },
-                    "message": { "type": "string", "examples": ["success"] },
+                    "code": {
+                      "type": "integer",
+                      "description": "响应状态码。",
+                      "examples": [
+                        200
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "examples": [
+                        "success"
+                      ]
+                    },
                     "data": {
                       "type": "array",
                       "description": "提交结果，读取 `data[0].task_id` 并轮询任务查询接口。",
                       "items": {
                         "type": "object",
                         "properties": {
-                          "status": { "type": "string", "enum": ["submitted"] },
-                          "task_id": { "type": "string" }
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "submitted"
+                            ]
+                          },
+                          "task_id": {
+                            "type": "string"
+                          }
                         },
-                        "required": ["status", "task_id"]
+                        "required": [
+                          "status",
+                          "task_id"
+                        ]
                       }
                     }
                   },
-                  "required": ["code", "data"]
+                  "required": [
+                    "code",
+                    "data"
+                  ]
                 },
                 "example": {
                   "code": 200,
                   "message": "success",
-                  "data": [{ "status": "submitted", "task_id": "task_01M24YMN4EV04M84R5QYM77R1E" }]
+                  "data": [
+                    {
+                      "status": "submitted",
+                      "task_id": "task_01M24YMN4EV04M84R5QYM77R1E"
+                    }
+                  ]
                 }
               }
             }
@@ -189,13 +270,29 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code": { "type": "string", "examples": ["invalid_request"] },
-                    "message": { "type": "string" },
-                    "data": { "description": "错误附加数据，可为空" }
+                    "code": {
+                      "type": "string",
+                      "examples": [
+                        "invalid_request"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "description": "错误附加数据，可为空"
+                    }
                   },
-                  "required": ["code", "message"]
+                  "required": [
+                    "code",
+                    "message"
+                  ]
                 },
-                "example": { "code": "invalid_request", "message": "audio_url is required", "data": null }
+                "example": {
+                  "code": "invalid_request",
+                  "message": "audio_url is required",
+                  "data": null
+                }
               }
             }
           }

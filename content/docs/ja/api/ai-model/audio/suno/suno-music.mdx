@@ -13,7 +13,11 @@ full: true
 
 スタイルタグは他モデルの `tags` ではなく `style`。創意度は `weirdness` ではなく `weirdness_constraint`。
 
-- `version`（`v6` / `v6-wild` / `v6-mini`）と `custom_model_id` はどちらか一方必須、同時指定不可。
+- バージョンはモデル ID に含めるか、従来どおり `version` で指定します。既存の `version` 呼び出しはそのまま使えます。
+  - モデル ID: `suno-music-v6`、`suno-music-v6-wild`、`suno-music-v6-mini`。`version` は送らない。
+  - フィールド: `model` は `suno-music`、別途 `version`（`v6` / `v6-wild` / `v6-mini`）。
+  - 両方送る場合、`version` はモデル ID のバージョンと一致する必要があります。不一致は 400。
+- `custom_model_id` は `model: "suno-music"` のみ。`version` やバージョン付きモデル ID とは併用できません。`suno-music` は引き続き `version` か `custom_model_id` のどちらかが必要です。
 - `custom=false` では `prompt` 必須（≤3000）。`custom=true` かつ非インストゥルメンタルでは歌詞 `prompt` 必須（≤5000）。
 - `max_mode=true` は `custom=true` が必要で、通常価格の **2 倍**。`variety: "max"` では Max 課金になりません。
 

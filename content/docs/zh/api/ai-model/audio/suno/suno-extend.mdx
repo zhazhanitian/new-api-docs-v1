@@ -6,10 +6,14 @@ full: true
 在已有歌曲的某个时间点之后续写延长。源用 `task_id` + `audio_index`（默认 1）。
 
 - `continue_at` 必填，必须 ≥1 且小于源音轨实际时长，支持小数秒。
-- `version`：`v6` / `v6-wild` / `v6-mini`，省略默认 `v6`；与 `custom_model_id` 互斥。
+- 版本有两种写法，已接入 `version` 的调用不用改。省略时默认 `v6`。
+  - 写在模型名里：`model` 用 `suno-extend-v6`、`suno-extend-v6-wild` 或 `suno-extend-v6-mini`，不要再传 `version`。
+  - 继续用字段：`model` 为 `suno-extend`，另传 `version`（`v6` / `v6-wild` / `v6-mini`），省略默认 `v6`。
+  - 两种都传时，`version` 必须和模型名里的版本一致，否则 400。
+- `custom_model_id` 只能配 `model: "suno-extend"`，并且不要传 `version`，也不要使用带版本的模型名。
 - `custom` 省略默认 `true`（按 `prompt` 歌词续写）；只有显式 `custom=false` 时才用 `gpt_description`。
 - `max_mode` 启用时要求 `custom=true`，2 倍计费。`duration_s` 仅 `custom=true`。新请求用 `weirdness`。
-- **提交接口**：`POST /v1/music/generations`，`model: "suno-extend"`。
+- **提交接口**：`POST /v1/music/generations`。`model` 为 `suno-extend`，或 `suno-extend-v6`、`suno-extend-v6-wild`、`suno-extend-v6-mini`。
 - **任务查询**：`GET /v1/music/generations/{task_id}`。
 
 <APIPage document={"openapi/generated/ai-model/音频（Audio）/Suno/post-v1-music-generations-suno-extend.json"} operations={[{"path":"/v1/music/generations","method":"post"}]} />

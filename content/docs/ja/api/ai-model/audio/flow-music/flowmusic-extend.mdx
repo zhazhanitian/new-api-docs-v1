@@ -3,6 +3,11 @@ title: 音楽延長
 full: true
 ---
 
-`model: "flowmusic-extend"` で既存クリップを延長します。`version` は `lyria-3-pro`（デフォルト）または `lyria-3.5` です。結果は新しい `clip_id` です。任意の `task_id` は元チャンネルの固定にだけ使い、上流へは送りません。
+`model: "flowmusic-extend"` で既存クリップを延長します。結果は新しい `clip_id` です。任意の `task_id` は元チャンネルの固定にだけ使い、上流へは送りません。
+
+- バージョンはモデル ID に含めるか、従来どおり `version` で指定します。既存の呼び出しはそのまま使えます。`flowmusic-extend` で `version` を省略するとデフォルトは `lyria-3-pro` です。
+  - モデル ID: `flowmusic-extend-lyria-3-pro` または `flowmusic-extend-lyria-3.5`。`version` は送らない。
+  - フィールド: `model` は `flowmusic-extend`、任意で `version`（`lyria-3-pro` / `lyria-3.5`）。
+  - 両方送る場合は一致が必要です。不一致は 400。
 
 <APIPage document={"openapi/generated/ai-model/音频（Audio）/FlowMusic/post-v1-music-generations-flowmusic-extend.json"} operations={[{"path":"/v1/music/generations","method":"post"}]} />

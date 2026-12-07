@@ -3,7 +3,7 @@
   "info": {
     "title": "音效生成",
     "version": "1.0.0",
-    "description": "根据描述生成音效。版本 `v6` / `v6-wild` / `v6-mini`，默认 `v6`。不支持自定义模型、Max、`variety` 或目标时长。完成后从 `result.music[]` 取 `audio_url`。"
+    "description": "根据描述生成音效。版本 `v6` / `v6-wild` / `v6-mini`，默认 `v6`。不支持自定义模型、Max、`variety` 或目标时长。完成后从 `result.music[]` 取 `audio_url`。\n\n版本也可写在 `model` 中：`suno-sounds-v6`、`suno-sounds-v6-wild`、`suno-sounds-v6-mini`。模型名已带版本时不要再传 `version`；与 `version` 同时发送时必须一致。"
   },
   "tags": [
     {
@@ -26,7 +26,7 @@
           "音频（Audio）/Suno"
         ],
         "summary": "音效生成",
-        "description": "根据描述生成音效。\n\n- 提交后通过 `GET /v1/music/generations/{task_id}` 轮询。\n- `version`：`v6` / `v6-wild` / `v6-mini`，省略默认 `v6`。\n- 不支持自定义模型、Max、`variety` 或目标时长字段，不要发送。\n- `prompt` 必填，建议尽量使用英文。完成后从 `result.music[]` 取 `audio_url`。进度 0–100，不保证固定节点。",
+        "description": "根据描述生成音效。\n\n- 提交后通过 `GET /v1/music/generations/{task_id}` 轮询。\n- `version`：`v6` / `v6-wild` / `v6-mini`，省略默认 `v6`。\n- 不支持自定义模型、Max、`variety` 或目标时长字段，不要发送。\n- `prompt` 必填，建议尽量使用英文。完成后从 `result.music[]` 取 `audio_url`。进度 0–100，不保证固定节点。\n\n版本也可写在 `model` 中：`suno-sounds-v6`、`suno-sounds-v6-wild`、`suno-sounds-v6-mini`。模型名已带版本时不要再传 `version`；与 `version` 同时发送时必须一致。",
         "operationId": "suno-sounds",
         "security": [
           {
@@ -42,17 +42,29 @@
                 "properties": {
                   "model": {
                     "type": "string",
-                    "const": "suno-sounds",
-                    "description": "固定填写 `suno-sounds`。",
+                    "description": "`suno-sounds-v6`、`suno-sounds-v6-wild`、`suno-sounds-v6-mini` 已包含版本，不要再传 `version`。`suno-sounds` 可另传 `version`，省略默认 `v6`。",
                     "examples": [
+                      "suno-sounds-v6",
                       "suno-sounds"
+                    ],
+                    "enum": [
+                      "suno-sounds",
+                      "suno-sounds-v6",
+                      "suno-sounds-v6-wild",
+                      "suno-sounds-v6-mini"
                     ]
                   },
                   "version": {
                     "type": "string",
-                    "description": "公共版本：`v6` / `v6-wild` / `v6-mini`；省略时默认 `v6`。",
-                    "examples": ["v6"],
-                    "enum": ["v6", "v6-wild", "v6-mini"],
+                    "description": "公共版本：`v6` / `v6-wild` / `v6-mini`。仅 `model` 为原模型 ID 时使用，省略默认 `v6`。模型名已带版本时省略；若仍传入，必须与模型名中的版本一致。",
+                    "examples": [
+                      "v6"
+                    ],
+                    "enum": [
+                      "v6",
+                      "v6-wild",
+                      "v6-mini"
+                    ],
                     "default": "v6"
                   },
                   "prompt": {
@@ -110,7 +122,11 @@
                   "audio_format": {
                     "type": "string",
                     "description": "输出音频格式：`mp3` / `m4a` / `wav`。",
-                    "enum": ["mp3", "m4a", "wav"]
+                    "enum": [
+                      "mp3",
+                      "m4a",
+                      "wav"
+                    ]
                   }
                 },
                 "required": [
@@ -119,6 +135,16 @@
                 ]
               },
               "examples": {
+                "suno-sounds-by-model-id": {
+                  "summary": "模型名指定版本",
+                  "value": {
+                    "model": "suno-sounds-v6",
+                    "prompt": "森林中由远及近的雷声和雨声",
+                    "type": "one-shot",
+                    "bpm": 90,
+                    "key": "Cm"
+                  }
+                },
                 "suno-sounds": {
                   "summary": "音效生成",
                   "value": {

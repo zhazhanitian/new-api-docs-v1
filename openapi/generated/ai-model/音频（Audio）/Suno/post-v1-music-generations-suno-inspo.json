@@ -3,7 +3,7 @@
   "info": {
     "title": "灵感生成",
     "version": "1.0.0",
-    "description": "用 1–4 段公网音频 URL 作为灵感参考生成新歌，不走 `task_id`。版本 `v6` / `v6-wild` / `v6-mini`，默认 `v6`。不要发送 `custom`、`instrumental`、`gpt_description`、`persona_id` 或目标时长字段。新请求用 `weirdness`。"
+    "description": "用 1–4 段公网音频 URL 作为灵感参考生成新歌，不走 `task_id`。版本 `v6` / `v6-wild` / `v6-mini`，默认 `v6`。不要发送 `custom`、`instrumental`、`gpt_description`、`persona_id` 或目标时长字段。新请求用 `weirdness`。\n\n版本也可写在 `model` 中：`suno-inspo-v6`、`suno-inspo-v6-wild`、`suno-inspo-v6-mini`。模型名已带版本时不要再传 `version`；与 `version` 同时发送时必须一致。"
   },
   "tags": [
     {
@@ -26,7 +26,7 @@
           "音频（Audio）/Suno"
         ],
         "summary": "灵感生成",
-        "description": "用 1–4 段公网音频作为灵感参考生成新歌（直接给音频 URL，不走 `task_id`）。\n\n- 提交成功后返回 MAPI 公开任务 ID，通过 `GET /v1/music/generations/{task_id}` 轮询。\n- `version`：`v6` / `v6-wild` / `v6-mini`，省略默认 `v6`；与 `custom_model_id` 互斥。\n- 不要发送 `custom`、`instrumental`、`gpt_description`、`persona_id` 或目标时长字段。\n- 操作接口创意度字段为 `weirdness`（兼容旧名 `weirdness_constraint`）。\n- `max_mode=true` 按普通售价 2 倍计费；`variety: \"max\"` 不会自动开启 Max。\n- 完成后在 `result.music[]` 取 `audio_url`。进度 0–100，不保证固定节点。",
+        "description": "用 1–4 段公网音频作为灵感参考生成新歌（直接给音频 URL，不走 `task_id`）。\n\n- 提交成功后返回 MAPI 公开任务 ID，通过 `GET /v1/music/generations/{task_id}` 轮询。\n- `version`：`v6` / `v6-wild` / `v6-mini`，省略默认 `v6`；与 `custom_model_id` 互斥。\n- 不要发送 `custom`、`instrumental`、`gpt_description`、`persona_id` 或目标时长字段。\n- 操作接口创意度字段为 `weirdness`（兼容旧名 `weirdness_constraint`）。\n- `max_mode=true` 按普通售价 2 倍计费；`variety: \"max\"` 不会自动开启 Max。\n- 完成后在 `result.music[]` 取 `audio_url`。进度 0–100，不保证固定节点。\n\n版本也可写在 `model` 中：`suno-inspo-v6`、`suno-inspo-v6-wild`、`suno-inspo-v6-mini`。模型名已带版本时不要再传 `version`；与 `version` 同时发送时必须一致。",
         "operationId": "suno-inspo",
         "security": [
           {
@@ -42,9 +42,17 @@
                 "properties": {
                   "model": {
                     "type": "string",
-                    "const": "suno-inspo",
-                    "description": "固定填写 `suno-inspo`。",
-                    "examples": ["suno-inspo"]
+                    "description": "`suno-inspo-v6`、`suno-inspo-v6-wild`、`suno-inspo-v6-mini` 已包含版本，不要再传 `version`。`suno-inspo` 可另传 `version`（省略默认 `v6`），或改用 `custom_model_id`。",
+                    "examples": [
+                      "suno-inspo-v6",
+                      "suno-inspo"
+                    ],
+                    "enum": [
+                      "suno-inspo",
+                      "suno-inspo-v6",
+                      "suno-inspo-v6-wild",
+                      "suno-inspo-v6-mini"
+                    ]
                   },
                   "audio_urls": {
                     "type": "array",
@@ -58,14 +66,20 @@
                   },
                   "version": {
                     "type": "string",
-                    "description": "公共版本：`v6` / `v6-wild` / `v6-mini`；省略时默认 `v6`。使用 `custom_model_id` 时省略本字段。",
-                    "examples": ["v6"],
-                    "enum": ["v6", "v6-wild", "v6-mini"],
+                    "description": "公共版本：`v6` / `v6-wild` / `v6-mini`。仅 `model` 为原模型 ID 时使用，省略默认 `v6`。模型名已带版本时省略；若仍传入，必须与模型名中的版本一致。使用 `custom_model_id` 时省略。",
+                    "examples": [
+                      "v6"
+                    ],
+                    "enum": [
+                      "v6",
+                      "v6-wild",
+                      "v6-mini"
+                    ],
                     "default": "v6"
                   },
                   "custom_model_id": {
                     "type": "string",
-                    "description": "创建模型任务返回的完整 UUID，与 `version` 互斥。"
+                    "description": "创建模型任务返回的完整 UUID，与 `version` 互斥。不能与带版本的模型名同时使用，此时 `model` 必须是原模型 ID。"
                   },
                   "prompt": {
                     "type": "string",
@@ -110,7 +124,10 @@
                   "vocal_gender": {
                     "type": "string",
                     "description": "人声性别：`Male` / `Female`。",
-                    "enum": ["Male", "Female"]
+                    "enum": [
+                      "Male",
+                      "Female"
+                    ]
                   },
                   "auto_lyrics": {
                     "type": "boolean",
@@ -119,7 +136,13 @@
                   "variety": {
                     "type": "string",
                     "description": "风格变化程度。可省略。",
-                    "enum": ["off", "normal", "high", "extra", "max"]
+                    "enum": [
+                      "off",
+                      "normal",
+                      "high",
+                      "extra",
+                      "max"
+                    ]
                   },
                   "max_mode": {
                     "type": "boolean",
@@ -129,12 +152,30 @@
                   "audio_format": {
                     "type": "string",
                     "description": "输出音频格式。",
-                    "enum": ["mp3", "m4a", "wav"]
+                    "enum": [
+                      "mp3",
+                      "m4a",
+                      "wav"
+                    ]
                   }
                 },
-                "required": ["model", "audio_urls"]
+                "required": [
+                  "model",
+                  "audio_urls"
+                ]
               },
               "examples": {
+                "suno-inspo-by-model-id": {
+                  "summary": "模型名指定版本",
+                  "value": {
+                    "model": "suno-inspo-v6",
+                    "audio_urls": [
+                      "https://example.com/reference-1.mp3",
+                      "https://example.com/reference-2.wav"
+                    ],
+                    "tags": "dreamy pop"
+                  }
+                },
                 "suno-inspo": {
                   "summary": "灵感生成",
                   "value": {
@@ -159,30 +200,58 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code": { "type": "integer", "examples": [200] },
-                    "message": { "type": "string", "examples": ["success"] },
+                    "code": {
+                      "type": "integer",
+                      "examples": [
+                        200
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "examples": [
+                        "success"
+                      ]
+                    },
                     "data": {
                       "type": "array",
                       "items": {
                         "type": "object",
                         "properties": {
-                          "status": { "type": "string", "enum": ["submitted"] },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "submitted"
+                            ]
+                          },
                           "task_id": {
                             "type": "string",
                             "description": "MAPI 公开任务 ID，用于公共查询接口。",
-                            "examples": ["task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw"]
+                            "examples": [
+                              "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw"
+                            ]
                           }
                         },
-                        "required": ["status", "task_id"]
+                        "required": [
+                          "status",
+                          "task_id"
+                        ]
                       }
                     }
                   },
-                  "required": ["code", "data"]
+                  "required": [
+                    "code",
+                    "data"
+                  ]
                 },
                 "example": {
                   "code": 200,
                   "message": "success",
-                  "data": [{ "status": "submitted", "task_id": "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw" }]
+                  "data": [
+                    {
+                      "status": "submitted",
+                      "task_id": "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw"
+                    }
+                  ]
                 }
               }
             }
@@ -194,11 +263,23 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code": { "type": "string", "examples": ["invalid_request"] },
-                    "message": { "type": "string" },
-                    "data": { "description": "错误附加数据，可为空" }
+                    "code": {
+                      "type": "string",
+                      "examples": [
+                        "invalid_request"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "description": "错误附加数据，可为空"
+                    }
                   },
-                  "required": ["code", "message"]
+                  "required": [
+                    "code",
+                    "message"
+                  ]
                 },
                 "example": {
                   "code": "invalid_request",

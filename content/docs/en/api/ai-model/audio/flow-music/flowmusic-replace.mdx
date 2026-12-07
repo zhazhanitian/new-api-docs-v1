@@ -5,4 +5,9 @@ full: true
 
 Replace a time range with `model: "flowmusic-replace"`. `end_s` must be greater than `start_s`. The output is a new full track and a new `clip_id`.
 
+- Pass the version in the model ID, or keep using `version`. Existing calls can stay unchanged. Omitting `version` on `flowmusic-replace` defaults to `lyria-3-pro`.
+  - Model ID: `flowmusic-replace-lyria-3-pro` or `flowmusic-replace-lyria-3.5`. Do not also send `version`.
+  - Field: `model` is `flowmusic-replace`, plus optional `version` (`lyria-3-pro` / `lyria-3.5`).
+  - If both are sent, they must match or the request returns 400.
+
 <APIPage document={"openapi/generated/ai-model/音频（Audio）/FlowMusic/post-v1-music-generations-flowmusic-replace.json"} operations={[{"path":"/v1/music/generations","method":"post"}]} />

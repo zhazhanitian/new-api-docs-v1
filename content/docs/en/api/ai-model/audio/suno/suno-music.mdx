@@ -13,7 +13,11 @@ Generate a complete song from an inspiration prompt or custom lyrics.
 
 This model uses `style` for genre tags, not `tags`. Creativity uses `weirdness_constraint`, not `weirdness`.
 
-- Provide either `version` (`v6` / `v6-wild` / `v6-mini`) or `custom_model_id`, not both. `persona_id` cannot be combined with `custom_model_id`.
+- Pass the version in the model ID, or keep using the `version` field. Existing `version` clients can stay unchanged.
+  - Model ID: `suno-music-v6`, `suno-music-v6-wild`, or `suno-music-v6-mini`. Do not also send `version`.
+  - Field: `model` is `suno-music`, plus `version` (`v6` / `v6-wild` / `v6-mini`).
+  - If both are sent, `version` must match the model ID or the request returns 400.
+- `custom_model_id` only works with `model: "suno-music"`. Do not send `version` or a versioned model ID. `persona_id` cannot be combined with `custom_model_id`. `suno-music` still requires either `version` or `custom_model_id`.
 - `custom=false`: `prompt` is required (≤3000). `custom=true` and not instrumental: `prompt` is required as lyrics (≤5000).
 - `max_mode=true` requires `custom=true` and bills at **2×**. `variety: "max"` does not enable Max billing.
 - `duration` is custom-mode only, 10–360 seconds.

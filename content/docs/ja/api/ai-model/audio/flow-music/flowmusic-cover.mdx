@@ -5,4 +5,9 @@ full: true
 
 `model: "flowmusic-cover"` で曲全体のスタイルを変えます。`strength` は 0 から 1 です。結果は新しい `clip_id` です。
 
+- バージョンはモデル ID に含めるか、従来どおり `version` で指定します。既存の呼び出しはそのまま使えます。`flowmusic-cover` で `version` を省略するとデフォルトは `lyria-3-pro` です。
+  - モデル ID: `flowmusic-cover-lyria-3-pro` または `flowmusic-cover-lyria-3.5`。`version` は送らない。
+  - フィールド: `model` は `flowmusic-cover`、任意で `version`（`lyria-3-pro` / `lyria-3.5`）。
+  - 両方送る場合は一致が必要です。不一致は 400。
+
 <APIPage document={"openapi/generated/ai-model/音频（Audio）/FlowMusic/post-v1-music-generations-flowmusic-cover.json"} operations={[{"path":"/v1/music/generations","method":"post"}]} />

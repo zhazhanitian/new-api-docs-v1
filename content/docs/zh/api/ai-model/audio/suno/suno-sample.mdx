@@ -11,9 +11,13 @@ full: true
 
 - `custom=true` 时 `prompt`、`title`、`tags`、`negative_tags`、`auto_lyrics`、`style_weight`、`weirdness`、`audio_weight` 生效，`gpt_description` 被忽略。`custom=true` 且 `instrumental=false` 时 `prompt` 必填。
 - `custom=false` 时只读 `gpt_description`（必填，缺失提交期 400、不扣费）。`vocal_gender` 两种模式都生效。
-- `version`：`v6` / `v6-wild` / `v6-mini`，省略默认 `v6`。使用 `custom_model_id` 时省略。`custom_model_id` 与 `version` 互斥。
+- 版本有两种写法，已接入 `version` 的调用不用改。省略时默认 `v6`。
+  - 写在模型名里：`model` 用 `suno-sample-v6`、`suno-sample-v6-wild` 或 `suno-sample-v6-mini`，不要再传 `version`。
+  - 继续用字段：`model` 为 `suno-sample`，另传 `version`（`v6` / `v6-wild` / `v6-mini`），省略默认 `v6`。
+  - 两种都传时，`version` 必须和模型名里的版本一致，否则 400。
+- `custom_model_id` 只能配 `model: "suno-sample"`，并且不要传 `version`，也不要使用带版本的模型名。
 - 不支持目标时长，也不支持 `persona_id`。`max_mode` 启用要求自定义模式，按普通售价的 2 倍计费。创意度用 `weirdness`，兼容旧名 `weirdness_constraint`。
-- **提交接口**：`POST /v1/music/generations`，`model: "suno-sample"`。
+- **提交接口**：`POST /v1/music/generations`。`model` 为 `suno-sample`，或 `suno-sample-v6`、`suno-sample-v6-wild`、`suno-sample-v6-mini`。
 - **任务查询**：`GET /v1/music/generations/{task_id}`。
 
 <APIPage document={"openapi/generated/ai-model/音频（Audio）/Suno/post-v1-music-generations-suno-sample.json"} operations={[{"path":"/v1/music/generations","method":"post"}]} />

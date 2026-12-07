@@ -3,9 +3,13 @@
   "info": {
     "title": "段落替换",
     "version": "1.0.0",
-    "description": "替换歌曲的某一段（infill）。版本 `v6` / `v6-wild` / `v6-mini`。`start_s`、`end_s` 必填。不要发送 `custom`、`instrumental`、`auto_lyrics` 或旧编辑会话字段。"
+    "description": "替换歌曲的某一段（infill）。版本 `v6` / `v6-wild` / `v6-mini`。`start_s`、`end_s` 必填。不要发送 `custom`、`instrumental`、`auto_lyrics` 或旧编辑会话字段。\n\n版本也可写在 `model` 中：`suno-replace-section-v6`、`suno-replace-section-v6-wild`、`suno-replace-section-v6-mini`。模型名已带版本时不要再传 `version`；与 `version` 同时发送时必须一致。"
   },
-  "tags": [{ "name": "音频（Audio）/Suno" }],
+  "tags": [
+    {
+      "name": "音频（Audio）/Suno"
+    }
+  ],
   "components": {
     "securitySchemes": {
       "BearerAuth": {
@@ -18,11 +22,17 @@
   "paths": {
     "/v1/music/generations": {
       "post": {
-        "tags": ["音频（Audio）/Suno"],
+        "tags": [
+          "音频（Audio）/Suno"
+        ],
         "summary": "段落替换",
-        "description": "替换歌曲的某一段（infill）。\n\n- 用产出源音轨那次任务的 `task_id` + `audio_index`（1-based，默认 1）引用 `music[]` 中的音轨，无需额外 id。缺失或无法解析源时提交期直接 400。\n- `start_s`、`end_s` 必填，须满足 `0 ≤ start_s < end_s`；源时长已知时不能越界。缺失直接返回 400。\n- `version`：`v6` / `v6-wild` / `v6-mini`，省略默认 `v6`。使用 `custom_model_id` 时省略。`custom_model_id` 与 `version` 互斥。\n- `prompt` 是原歌词上下文，`infill_lyrics` 是替换片段的新歌词。\n- 不要发送 `custom`、`instrumental`、`auto_lyrics` 或旧编辑会话字段。本接口不支持目标时长。\n- `max_mode=true` 按普通售价的 2 倍计费。完成后从 `result.music[]` 取替换后的 `audio_url`。\n- 通过 `GET /v1/music/generations/{task_id}` 轮询。",
+        "description": "替换歌曲的某一段（infill）。\n\n- 用产出源音轨那次任务的 `task_id` + `audio_index`（1-based，默认 1）引用 `music[]` 中的音轨，无需额外 id。缺失或无法解析源时提交期直接 400。\n- `start_s`、`end_s` 必填，须满足 `0 ≤ start_s < end_s`；源时长已知时不能越界。缺失直接返回 400。\n- `version`：`v6` / `v6-wild` / `v6-mini`，省略默认 `v6`。使用 `custom_model_id` 时省略。`custom_model_id` 与 `version` 互斥。\n- `prompt` 是原歌词上下文，`infill_lyrics` 是替换片段的新歌词。\n- 不要发送 `custom`、`instrumental`、`auto_lyrics` 或旧编辑会话字段。本接口不支持目标时长。\n- `max_mode=true` 按普通售价的 2 倍计费。完成后从 `result.music[]` 取替换后的 `audio_url`。\n- 通过 `GET /v1/music/generations/{task_id}` 轮询。\n\n版本也可写在 `model` 中：`suno-replace-section-v6`、`suno-replace-section-v6-wild`、`suno-replace-section-v6-mini`。模型名已带版本时不要再传 `version`；与 `version` 同时发送时必须一致。",
         "operationId": "suno-replace-section",
-        "security": [{ "BearerAuth": [] }],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -32,9 +42,17 @@
                 "properties": {
                   "model": {
                     "type": "string",
-                    "const": "suno-replace-section",
-                    "description": "固定填写 `suno-replace-section`。",
-                    "examples": ["suno-replace-section"]
+                    "description": "`suno-replace-section-v6`、`suno-replace-section-v6-wild`、`suno-replace-section-v6-mini` 已包含版本，不要再传 `version`。`suno-replace-section` 可另传 `version`（省略默认 `v6`），或改用 `custom_model_id`。",
+                    "examples": [
+                      "suno-replace-section-v6",
+                      "suno-replace-section"
+                    ],
+                    "enum": [
+                      "suno-replace-section",
+                      "suno-replace-section-v6",
+                      "suno-replace-section-v6-wild",
+                      "suno-replace-section-v6-mini"
+                    ]
                   },
                   "task_id": {
                     "type": "string",
@@ -61,13 +79,17 @@
                   },
                   "version": {
                     "type": "string",
-                    "enum": ["v6", "v6-wild", "v6-mini"],
+                    "enum": [
+                      "v6",
+                      "v6-wild",
+                      "v6-mini"
+                    ],
                     "default": "v6",
-                    "description": "公共版本：`v6` / `v6-wild` / `v6-mini`。省略默认 `v6`。使用 `custom_model_id` 时省略。"
+                    "description": "公共版本：`v6` / `v6-wild` / `v6-mini`。仅 `model` 为原模型 ID 时使用，省略默认 `v6`。模型名已带版本时省略；若仍传入，必须与模型名中的版本一致。使用 `custom_model_id` 时省略。"
                   },
                   "custom_model_id": {
                     "type": "string",
-                    "description": "创建模型任务返回的完整 UUID，与 `version` 互斥。"
+                    "description": "创建模型任务返回的完整 UUID，与 `version` 互斥。不能与带版本的模型名同时使用，此时 `model` 必须是原模型 ID。"
                   },
                   "prompt": {
                     "type": "string",
@@ -87,7 +109,13 @@
                   },
                   "variety": {
                     "type": "string",
-                    "enum": ["off", "normal", "high", "extra", "max"],
+                    "enum": [
+                      "off",
+                      "normal",
+                      "high",
+                      "extra",
+                      "max"
+                    ],
                     "description": "风格变化程度：`off` / `normal` / `high` / `extra` / `max`。可省略。"
                   },
                   "max_mode": {
@@ -97,13 +125,33 @@
                   },
                   "audio_format": {
                     "type": "string",
-                    "enum": ["mp3", "m4a", "wav"],
+                    "enum": [
+                      "mp3",
+                      "m4a",
+                      "wav"
+                    ],
                     "description": "输出音频格式：`mp3` / `m4a` / `wav`。本接口不支持目标时长字段。"
                   }
                 },
-                "required": ["model", "task_id", "start_s", "end_s"]
+                "required": [
+                  "model",
+                  "task_id",
+                  "start_s",
+                  "end_s"
+                ]
               },
               "examples": {
+                "suno-replace-section-by-model-id": {
+                  "summary": "模型名指定版本",
+                  "value": {
+                    "model": "suno-replace-section-v6",
+                    "task_id": "task_01ABC",
+                    "audio_index": 1,
+                    "start_s": 30,
+                    "end_s": 45,
+                    "infill_lyrics": "新的一段歌词"
+                  }
+                },
                 "suno-replace-section": {
                   "summary": "段落替换",
                   "value": {
@@ -127,27 +175,58 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code": { "type": "integer", "description": "响应状态码。", "examples": [200] },
-                    "message": { "type": "string", "examples": ["success"] },
+                    "code": {
+                      "type": "integer",
+                      "description": "响应状态码。",
+                      "examples": [
+                        200
+                      ]
+                    },
+                    "message": {
+                      "type": "string",
+                      "examples": [
+                        "success"
+                      ]
+                    },
                     "data": {
                       "type": "array",
                       "description": "提交结果，读取 `data[0].task_id` 并轮询任务查询接口。",
                       "items": {
                         "type": "object",
                         "properties": {
-                          "status": { "type": "string", "enum": ["submitted"], "description": "任务状态。`submitted` 表示已提交。" },
-                          "task_id": { "type": "string", "description": "任务 ID，用于轮询 `GET /v1/music/generations/{task_id}`。" }
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "submitted"
+                            ],
+                            "description": "任务状态。`submitted` 表示已提交。"
+                          },
+                          "task_id": {
+                            "type": "string",
+                            "description": "任务 ID，用于轮询 `GET /v1/music/generations/{task_id}`。"
+                          }
                         },
-                        "required": ["status", "task_id"]
+                        "required": [
+                          "status",
+                          "task_id"
+                        ]
                       }
                     }
                   },
-                  "required": ["code", "data"]
+                  "required": [
+                    "code",
+                    "data"
+                  ]
                 },
                 "example": {
                   "code": 200,
                   "message": "success",
-                  "data": [{ "status": "submitted", "task_id": "task_01K8SGYNNNVBQTXNR4MM964S7K" }]
+                  "data": [
+                    {
+                      "status": "submitted",
+                      "task_id": "task_01K8SGYNNNVBQTXNR4MM964S7K"
+                    }
+                  ]
                 }
               }
             }
@@ -159,13 +238,29 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "code": { "type": "string", "examples": ["invalid_request"] },
-                    "message": { "type": "string" },
-                    "data": { "description": "错误附加数据，可为空" }
+                    "code": {
+                      "type": "string",
+                      "examples": [
+                        "invalid_request"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "description": "错误附加数据，可为空"
+                    }
                   },
-                  "required": ["code", "message"]
+                  "required": [
+                    "code",
+                    "message"
+                  ]
                 },
-                "example": { "code": "invalid_request", "message": "start_s is required", "data": null }
+                "example": {
+                  "code": "invalid_request",
+                  "message": "start_s is required",
+                  "data": null
+                }
               }
             }
           }

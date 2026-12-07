@@ -3,7 +3,7 @@
   "info": {
     "title": "生成音乐",
     "version": "1.0.0",
-    "description": "根据灵感描述或自定义歌词生成完整歌曲。公共版本仅支持 `v6` / `v6-wild` / `v6-mini`，或改用 `custom_model_id`。\n\n`custom` 只决定文本字段是否生效，不是静默忽略全部错配字段：`custom=true` 时 `prompt` 作歌词，`title`、`style`、`negative_tags`、`auto_lyrics`、`persona_id` 生效；`custom=false` 时 `prompt` 作灵感描述，这些文本字段被忽略。`style_weight`、`weirdness_constraint`、`audio_weight`、`vocal_gender` 两种模式都会校验并生效，越界返回 400。\n\n**注意**：本模型使用 `style` 表示风格标签，而非其他模型的 `tags`。主生成创意度字段为 `weirdness_constraint`。\n\n- `version` 与 `custom_model_id` 至少提供一个，不能同时发送；`persona_id` 与 `custom_model_id` 互斥。自定义模型与公共版本同价。\n- `max_mode=true` 要求 `custom=true`，按普通售价 2 倍计费；`variety: \"max\"` 不会自动开启 Max 计费。"
+    "description": "根据灵感描述或自定义歌词生成完整歌曲。公共版本为 `v6` / `v6-wild` / `v6-mini`，可写在 `model` 中，或在 `model` 为 `suno-music` 时用 `version` 字段。也可改用 `custom_model_id`。\n\n`custom` 只决定文本字段是否生效，不是静默忽略全部错配字段：`custom=true` 时 `prompt` 作歌词，`title`、`style`、`negative_tags`、`auto_lyrics`、`persona_id` 生效；`custom=false` 时 `prompt` 作灵感描述，这些文本字段被忽略。`style_weight`、`weirdness_constraint`、`audio_weight`、`vocal_gender` 两种模式都会校验并生效，越界返回 400。\n\n**注意**：本模型使用 `style` 表示风格标签，而非其他模型的 `tags`。主生成创意度字段为 `weirdness_constraint`。\n\n- `suno-music-v6`、`suno-music-v6-wild`、`suno-music-v6-mini` 已包含版本，不要再传 `version` 或 `custom_model_id`。\n- `model` 为 `suno-music` 时，`version` 与 `custom_model_id` 至少提供一个，不能同时发送；`persona_id` 与 `custom_model_id` 互斥。自定义模型与公共版本同价。\n- `max_mode=true` 要求 `custom=true`，按普通售价 2 倍计费；`variety: \"max\"` 不会自动开启 Max 计费。"
   },
   "tags": [
     {
@@ -26,7 +26,7 @@
           "音频（Audio）/Suno"
         ],
         "summary": "生成音乐",
-        "description": "根据灵感描述或自定义歌词生成完整歌曲。\n\n`custom` 只决定文本字段是否生效：`custom=true` 时 `prompt` 作歌词，`title`、`style`、`negative_tags`、`auto_lyrics`、`persona_id` 生效；`custom=false`（默认）时 `prompt` 作灵感描述，这些文本字段被忽略。`style_weight`、`weirdness_constraint`、`audio_weight`、`vocal_gender` 两种模式都会校验并生效，越界返回 400，不是静默忽略。\n\n**注意**：`suno-music` 使用 `style`，不是 `tags`。创意度字段为 `weirdness_constraint`。\n\n- `version`（`v6` / `v6-wild` / `v6-mini`）与 `custom_model_id` 至少提供一个，不能同时发送。只用自定义模型时不要传 `version`。\n- `custom=false` 时 `prompt` 必填（灵感描述，≤3000）；`custom=true` 且非纯音乐时 `prompt` 必填（歌词，≤5000）。\n- `max_mode` 启用时要求 `custom=true`，按 2 倍计费。`variety: \"max\"` 不会触发 Max 计费。\n- `duration` 仅 `custom=true`，10–360 秒。完成后在 `result.music[]` 取 `audio_url`。",
+        "description": "根据灵感描述或自定义歌词生成完整歌曲。\n\n`custom` 只决定文本字段是否生效：`custom=true` 时 `prompt` 作歌词，`title`、`style`、`negative_tags`、`auto_lyrics`、`persona_id` 生效；`custom=false`（默认）时 `prompt` 作灵感描述，这些文本字段被忽略。`style_weight`、`weirdness_constraint`、`audio_weight`、`vocal_gender` 两种模式都会校验并生效，越界返回 400，不是静默忽略。\n\n**注意**：`suno-music` 使用 `style`，不是 `tags`。创意度字段为 `weirdness_constraint`。\n\n- 版本可写在 `model`：`suno-music-v6`、`suno-music-v6-wild`、`suno-music-v6-mini`，此时不要传 `version`。\n- 也可保持 `model` 为 `suno-music`，另传 `version`（`v6` / `v6-wild` / `v6-mini`）。两种都传时必须一致。\n- `custom_model_id` 只配合 `suno-music`，且不能和 `version` 或带版本的模型名同时发送。\n- `custom=false` 时 `prompt` 必填（灵感描述，≤3000）；`custom=true` 且非纯音乐时 `prompt` 必填（歌词，≤5000）。\n- `max_mode` 启用时要求 `custom=true`，按 2 倍计费。`variety: \"max\"` 不会触发 Max 计费。\n- `duration` 仅 `custom=true`，10–360 秒。完成后在 `result.music[]` 取 `audio_url`。",
         "operationId": "suno-music",
         "security": [
           {
@@ -42,19 +42,19 @@
                 "properties": {
                   "model": {
                     "type": "string",
-                    "const": "suno-music",
-                    "description": "固定填写 `suno-music`。",
-                    "examples": ["suno-music"]
+                    "enum": ["suno-music", "suno-music-v6", "suno-music-v6-wild", "suno-music-v6-mini"],
+                    "description": "`suno-music-v6`、`suno-music-v6-wild`、`suno-music-v6-mini` 已包含版本，不要再传 `version`。`suno-music` 需另传 `version`，或改用 `custom_model_id`。",
+                    "examples": ["suno-music-v6", "suno-music"]
                   },
                   "version": {
                     "type": "string",
-                    "description": "公共版本：`v6` / `v6-wild` / `v6-mini`。与 `custom_model_id` 至少提供一个；使用自定义模型时省略本字段。",
+                    "description": "公共版本：`v6` / `v6-wild` / `v6-mini`。仅 `model` 为 `suno-music` 时使用，并与 `custom_model_id` 二选一。模型名已带版本时省略；若仍传入，必须与模型名中的版本一致。",
                     "examples": ["v6"],
                     "enum": ["v6", "v6-wild", "v6-mini"]
                   },
                   "custom_model_id": {
                     "type": "string",
-                    "description": "创建自定义模型任务返回的完整 UUID。与 `version`、`persona_id` 互斥。与公共版本同价，创建模型本身另收 `suno-create-model`。"
+                    "description": "创建自定义模型任务返回的完整 UUID。只配合 `model: suno-music`，与 `version`、带版本的模型名、`persona_id` 互斥。与公共版本同价，创建模型本身另收 `suno-create-model`。"
                   },
                   "custom": {
                     "type": "boolean",
@@ -139,6 +139,14 @@
                 "required": ["model"]
               },
               "examples": {
+                "suno-music-v6": {
+                  "summary": "模型名指定 v6",
+                  "value": {
+                    "model": "suno-music-v6",
+                    "custom": false,
+                    "prompt": "深夜城市 lo-fi 钢琴配雨声"
+                  }
+                },
                 "suno-music-inspiration": {
                   "summary": "灵感模式",
                   "value": {
@@ -245,7 +253,7 @@
             }
           },
           "400": {
-            "description": "请求参数错误、缺少 version/custom_model_id，或二者同时发送",
+            "description": "请求参数错误。`suno-music` 未提供 version 或 custom_model_id、二者同时发送、带版本的模型名又传了 custom_model_id，或 version 与模型名中的版本不一致",
             "content": {
               "application/json": {
                 "schema": {

@@ -5,4 +5,10 @@ full: true
 
 Submit this Suno capability through `POST /v1/music/generations` with `model: "suno-replace-section"`.
 
+- Pass the version in the model ID, or keep using `version`. Existing calls can stay unchanged. Omitting `version` on `suno-replace-section` defaults to `v6`.
+  - Model ID: `suno-replace-section-v6`, `suno-replace-section-v6-wild`, or `suno-replace-section-v6-mini`. Do not also send `version`.
+  - Field: `model` is `suno-replace-section`, plus optional `version` (`v6` / `v6-wild` / `v6-mini`).
+  - If both are sent, they must match or the request returns 400.
+- `custom_model_id` only works with `model: "suno-replace-section"`. Do not send `version` or a versioned model ID.
+
 <APIPage document={"openapi/generated/ai-model/音频（Audio）/Suno/post-v1-music-generations-suno-replace-section.json"} operations={[{"path":"/v1/music/generations","method":"post"}]} />

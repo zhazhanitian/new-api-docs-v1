@@ -5,4 +5,10 @@ full: true
 
 Submit this Suno capability through `POST /v1/music/generations` with `model: "suno-add-stem"`.
 
+- Pass the version in the model ID, or keep using `version`. Existing calls can stay unchanged. Omitting `version` on `suno-add-stem` defaults to `v6`.
+  - Model ID: `suno-add-stem-v6`, `suno-add-stem-v6-wild`, or `suno-add-stem-v6-mini`. Do not also send `version`.
+  - Field: `model` is `suno-add-stem`, plus optional `version` (`v6` / `v6-wild` / `v6-mini`).
+  - If both are sent, they must match or the request returns 400.
+- `custom_model_id` only works with `model: "suno-add-stem"`. Do not send `version` or a versioned model ID.
+
 <APIPage document={"openapi/generated/ai-model/音频（Audio）/Suno/post-v1-music-generations-suno-add-stem.json"} operations={[{"path":"/v1/music/generations","method":"post"}]} />

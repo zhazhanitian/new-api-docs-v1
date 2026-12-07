@@ -8,10 +8,14 @@ full: true
 `start_s`、`end_s` 必填，须满足 `0 ≤ start_s < end_s`；源时长已知时不能越界。
 
 - `prompt` 是原歌词上下文，`infill_lyrics` 是替换片段的新歌词。
-- `version`：`v6` / `v6-wild` / `v6-mini`，省略默认 `v6`。使用 `custom_model_id` 时省略。`custom_model_id` 与 `version` 互斥。
+- 版本有两种写法，已接入 `version` 的调用不用改。省略时默认 `v6`。
+  - 写在模型名里：`model` 用 `suno-replace-section-v6`、`suno-replace-section-v6-wild` 或 `suno-replace-section-v6-mini`，不要再传 `version`。
+  - 继续用字段：`model` 为 `suno-replace-section`，另传 `version`（`v6` / `v6-wild` / `v6-mini`），省略默认 `v6`。
+  - 两种都传时，`version` 必须和模型名里的版本一致，否则 400。
+- `custom_model_id` 只能配 `model: "suno-replace-section"`，并且不要传 `version`，也不要使用带版本的模型名。
 - 不要发送 `custom`、`instrumental`、`auto_lyrics` 或旧编辑会话字段。本接口不支持目标时长。
 - `max_mode=true` 按普通售价的 2 倍计费。
-- **提交接口**：`POST /v1/music/generations`，`model: "suno-replace-section"`。
+- **提交接口**：`POST /v1/music/generations`。`model` 为 `suno-replace-section`，或 `suno-replace-section-v6`、`suno-replace-section-v6-wild`、`suno-replace-section-v6-mini`。
 - **任务查询**：`GET /v1/music/generations/{task_id}`。
 
 <APIPage document={"openapi/generated/ai-model/音频（Audio）/Suno/post-v1-music-generations-suno-replace-section.json"} operations={[{"path":"/v1/music/generations","method":"post"}]} />

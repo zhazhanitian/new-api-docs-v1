@@ -5,4 +5,10 @@ full: true
 
 `POST /v1/music/generations` に `model: "suno-inspo"` を指定して送信します。
 
+- バージョンはモデル ID に含めるか、従来どおり `version` で指定します。既存の呼び出しはそのまま使えます。`suno-inspo` で `version` を省略するとデフォルトは `v6` です。
+  - モデル ID: `suno-inspo-v6`、`suno-inspo-v6-wild`、`suno-inspo-v6-mini`。`version` は送らない。
+  - フィールド: `model` は `suno-inspo`、任意で `version`（`v6` / `v6-wild` / `v6-mini`）。
+  - 両方送る場合は一致が必要です。不一致は 400。
+- `custom_model_id` は `model: "suno-inspo"` のみ。`version` やバージョン付きモデル ID とは併用できません。
+
 <APIPage document={"openapi/generated/ai-model/音频（Audio）/Suno/post-v1-music-generations-suno-inspo.json"} operations={[{"path":"/v1/music/generations","method":"post"}]} />

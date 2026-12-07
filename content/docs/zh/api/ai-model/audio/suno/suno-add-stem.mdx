@@ -8,9 +8,13 @@ full: true
 `custom` 决定哪些字段生效。已提交字段无论当前模式是否生效，都须满足类型、范围和长度。不传 `custom` 时按此推断：有 `prompt` → `true`；无 `prompt` 但有 `gpt_description` → `false`；否则有 `tags` 或 `title` → `true`。
 
 - `custom=true` 时 `prompt`、`title`、`tags`、`negative_tags`、`style_weight`、`weirdness`、`audio_weight` 生效，`gpt_description` 被忽略。`custom=false` 时只读 `gpt_description`（必填，缺失提交期 400、不扣费）。
-- `version`：`v6` / `v6-wild` / `v6-mini`，省略默认 `v6`。使用 `custom_model_id` 时省略。`custom_model_id` 与 `version` 互斥。
+- 版本有两种写法，已接入 `version` 的调用不用改。省略时默认 `v6`。
+  - 写在模型名里：`model` 用 `suno-add-stem-v6`、`suno-add-stem-v6-wild` 或 `suno-add-stem-v6-mini`，不要再传 `version`。
+  - 继续用字段：`model` 为 `suno-add-stem`，另传 `version`（`v6` / `v6-wild` / `v6-mini`），省略默认 `v6`。
+  - 两种都传时，`version` 必须和模型名里的版本一致，否则 400。
+- `custom_model_id` 只能配 `model: "suno-add-stem"`，并且不要传 `version`，也不要使用带版本的模型名。
 - 不支持 `auto_lyrics`、`persona_id`、`instrumental`、`vocal_gender`、目标时长。`max_mode` 启用要求自定义模式，按普通售价的 2 倍计费。创意度用 `weirdness`，兼容旧名 `weirdness_constraint`。
-- **提交接口**：`POST /v1/music/generations`，`model: "suno-add-stem"`。
+- **提交接口**：`POST /v1/music/generations`。`model` 为 `suno-add-stem`，或 `suno-add-stem-v6`、`suno-add-stem-v6-wild`、`suno-add-stem-v6-mini`。
 - **任务查询**：`GET /v1/music/generations/{task_id}`。
 
 <APIPage document={"openapi/generated/ai-model/音频（Audio）/Suno/post-v1-music-generations-suno-add-stem.json"} operations={[{"path":"/v1/music/generations","method":"post"}]} />

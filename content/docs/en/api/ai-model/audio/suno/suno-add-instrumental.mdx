@@ -7,7 +7,11 @@ Add accompaniment onto existing vocals. The source **must** come from `suno-uplo
 
 Submitted fields are validated even if unused by the current mode. `gpt_description` is required when `custom=false`.
 
-- `version`: `v6` / `v6-wild` / `v6-mini`, default `v6`. Mutually exclusive with `custom_model_id`.
+- Pass the version in the model ID, or keep using `version`. Existing calls can stay unchanged. Omitting `version` on `suno-add-instrumental` defaults to `v6`.
+  - Model ID: `suno-add-instrumental-v6`, `suno-add-instrumental-v6-wild`, or `suno-add-instrumental-v6-mini`. Do not also send `version`.
+  - Field: `model` is `suno-add-instrumental`, plus optional `version` (`v6` / `v6-wild` / `v6-mini`).
+  - If both are sent, they must match or the request returns 400.
+- `custom_model_id` only works with `model: "suno-add-instrumental"`. Do not send `version` or a versioned model ID.
 - Unsupported: `auto_lyrics`, `persona_id`, `instrumental`, target duration.
 - `max_mode` requires custom mode and bills at 2×. Use `weirdness` on new requests.
 
