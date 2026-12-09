@@ -97,23 +97,12 @@
                   },
                   "metadata": {
                     "type": "object",
-                    "description": "扩展参数。尾帧仅 `kling-video-2.1`，须与首帧同时传入，且分辨率为 `1080P`。已有素材时不传宽高比。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `content` | array | 素材列表。见下方元素字段 |\n| `negative_prompt` | string | 反向提示词 |\n| `enhance_prompt` | string | 自动优化提示词，`Enabled` / `Disabled` |\n| `scene_type` | string | `motion_control` 动作控制、`avatar_i2v` 数字人、`lip_sync` 对口型 |\n| `audio_generation` | string | 是否生成 AI 音频，`Enabled` / `Disabled`。有值即转发 |\n| `enhance_switch` | string | 视频超分增强，`Enabled` / `Disabled` |\n\n### `content` 元素结构\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `type` | string | `image_url` / `video_url` / `audio_url` |\n| `role` | string | 见下表 |\n| `image_url.url` | string | 图片地址 |\n| `video_url.url` | string | 视频地址 |\n| `audio_url.url` | string | 音频地址 |\n| `reference_type` | string | 写在对应视频项上。`feature` 为特征参考，`base` 为待编辑视频。普通参考图不传 |\n\n**`role` 取值：**\n\n| role | 适用 type | 说明 |\n|---|---|---|\n| `first_frame` | image_url | 首帧。必须显式填写，省略时按参考图提交 |\n| `last_frame` | image_url | 尾帧。仅 `kling-video-2.1`，须与首帧同时传入，且分辨率为 `1080P` |\n| `reference_image` | image_url | 参考图 |\n| `reference_video` | video_url | 参考视频 |\n| `reference_audio` | audio_url | 参考音频 |\n",
+                    "description": "扩展参数。尾帧仅 `kling-video-2.1`，须与首帧同时传入，且分辨率为 `1080P`。已有素材时不传宽高比。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `content` | array | 素材列表。见下方元素字段 |\n| `negative_prompt` | string | 反向提示词 |\n| `prompt_extend` | boolean | 是否开启提示词智能改写，`true` 开启，`false` 关闭 |\n| `scene_type` | string | `motion_control` 动作控制、`avatar_i2v` 数字人、`lip_sync` 对口型 |\n| `generate_audio` | boolean | 是否生成音轨，`true` 开启，`false` 关闭。不传则用该模型的默认值 |\n| `enhance_switch` | string | 视频超分增强，`Enabled` / `Disabled` |\n\n### `content` 元素结构\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `type` | string | `image_url` / `video_url` / `audio_url` |\n| `role` | string | 见下表 |\n| `image_url.url` | string | 图片地址 |\n| `video_url.url` | string | 视频地址 |\n| `audio_url.url` | string | 音频地址 |\n| `reference_type` | string | 写在对应视频项上。`feature` 为特征参考，`base` 为待编辑视频。普通参考图不传 |\n\n**`role` 取值：**\n\n| role | 适用 type | 说明 |\n|---|---|---|\n| `first_frame` | image_url | 首帧。必须显式填写，省略时按参考图提交 |\n| `last_frame` | image_url | 尾帧。仅 `kling-video-2.1`，须与首帧同时传入，且分辨率为 `1080P` |\n| `reference_image` | image_url | 参考图 |\n| `reference_video` | video_url | 参考视频 |\n| `reference_audio` | audio_url | 参考音频 |\n",
                     "additionalProperties": true,
                     "properties": {
                       "negative_prompt": {
                         "type": "string",
                         "description": "反向提示词，描述不希望在视频中出现的元素。"
-                      },
-                      "enhance_prompt": {
-                        "type": "string",
-                        "enum": [
-                          "Enabled",
-                          "Disabled"
-                        ],
-                        "description": "自动优化提示词，取值 `\"Enabled\"` / `\"Disabled\"`。",
-                        "examples": [
-                          "Enabled"
-                        ]
                       },
                       "scene_type": {
                         "type": "string",
@@ -122,17 +111,6 @@
                           "motion_control",
                           "avatar_i2v",
                           "lip_sync"
-                        ]
-                      },
-                      "audio_generation": {
-                        "type": "string",
-                        "enum": [
-                          "Enabled",
-                          "Disabled"
-                        ],
-                        "description": "是否开启 AI 音频生成，取值 `\"Enabled\"` / `\"Disabled\"`。有值就原样转发给上游，不再按模型过滤。上游不支持时由上游忽略或报错。",
-                        "examples": [
-                          "Enabled"
                         ]
                       },
                       "enhance_switch": {
@@ -209,14 +187,28 @@
                             }
                           }
                         }
+                      },
+                      "prompt_extend": {
+                        "type": "boolean",
+                        "description": "是否开启提示词智能改写。`true` 开启，`false` 关闭。",
+                        "examples": [
+                          true
+                        ]
+                      },
+                      "generate_audio": {
+                        "type": "boolean",
+                        "description": "是否生成音轨。`true` 开启，`false` 关闭。不传则用该模型的默认值。",
+                        "examples": [
+                          true
+                        ]
                       }
                     },
                     "x-apifox-orders": [
                       "content",
                       "negative_prompt",
-                      "enhance_prompt",
+                      "prompt_extend",
                       "scene_type",
-                      "audio_generation",
+                      "generate_audio",
                       "enhance_switch"
                     ]
                   }
@@ -241,7 +233,6 @@
                     "duration": 5,
                     "seed": 20240101,
                     "metadata": {
-                      "audio_generation": "Enabled",
                       "content": [
                         {
                           "type": "image_url",
@@ -250,7 +241,8 @@
                             "url": "https://example.com/cat.jpg"
                           }
                         }
-                      ]
+                      ],
+                      "generate_audio": true
                     }
                   }
                 },

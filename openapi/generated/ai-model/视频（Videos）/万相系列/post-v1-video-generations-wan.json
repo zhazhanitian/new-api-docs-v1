@@ -1,0 +1,390 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "万相视频生成",
+    "version": "1.0.0",
+    "description": "提交万相 3.0 视频生成任务。请求地址与统一视频接口相同：`POST /v1/video/generations`。\n\n立即返回任务 ID，可通过 `GET /v1/video/generations/{task_id}` 查询。\n\n**调用约定：**\n- `wan3.0-video` 与 `wan3.0-video-prime` 字段相同，只换 `model`。\n- 不传素材时 `prompt` 必填。只传素材时 `prompt` 可以不写。\n- 图片、视频、音频放在 `metadata.content`。首帧必须写 `role=first_frame`，尾帧写 `last_frame`。不写 `role` 的图片按参考图提交。\n- 文件和网页放在 `metadata.media`，不要和首帧、尾帧一起传。\n- 不要传 `asset://`。素材使用公网可访问的地址。\n"
+  },
+  "tags": [
+    {
+      "name": "视频（Videos）/万相系列"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "使用 Bearer Token 认证。\n格式: `Authorization: Bearer sk-xxxxxx`\n"
+      }
+    }
+  },
+  "paths": {
+    "/v1/video/generations": {
+      "post": {
+        "tags": [
+          "视频（Videos）/万相系列"
+        ],
+        "summary": "万相视频生成",
+        "description": "提交万相 3.0 视频生成任务（文生、首帧、首尾帧、参考生视频）。\n\n`wan3.0-video-prime` 是高速版，请求字段与 `wan3.0-video` 相同。\n\n首帧、尾帧不能和参考图、参考视频、参考音频、文件、网页同时使用。文件和网页不能同时传。传入文件或网页时 `metadata.prompt_extend` 必须为 `true`，不传时平台按 `true` 提交。",
+        "operationId": "createWanVideoGeneration",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "model"
+                ],
+                "description": "万相 3.0 视频生成请求",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "模型 ID。\n\n| 模型 | 说明 |\n|---|---|\n| `wan3.0-video` | 万相 3.0。文生、首帧、首尾帧、参考生视频 |\n| `wan3.0-video-prime` | 万相 3.0 高速版。能力与字段同 `wan3.0-video` |\n",
+                    "examples": [
+                      "wan3.0-video",
+                      "wan3.0-video-prime"
+                    ]
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "description": "视频内容和画面运动提示词。不传素材时必填。使用素材时可选。最长 20000 个字符。",
+                    "examples": [
+                      "一只白色小猫在阳光下的草地上缓慢行走，镜头稳定，画面自然真实"
+                    ]
+                  },
+                  "duration": {
+                    "type": "integer",
+                    "description": "输出时长（秒）。默认 `5`。\n\n- 没有参考视频时取值 `[2, 30]`。\n- 有参考视频时，参考视频总时长加上输出时长不超过 30 秒。\n- `-1` 表示由模型选择时长。",
+                    "examples": [
+                      5,
+                      10,
+                      -1
+                    ]
+                  },
+                  "resolution": {
+                    "type": "string",
+                    "description": "分辨率。`480p`、`720p`、`1080p`。不传时默认 `1080p`。",
+                    "examples": [
+                      "1080p",
+                      "720p",
+                      "480p"
+                    ]
+                  },
+                  "ratio": {
+                    "type": "string",
+                    "description": "宽高比。`adaptive`、`16:9`、`4:3`、`1:1`、`3:4`、`9:16`、`21:9`。默认 `adaptive`。部分首帧场景会按首帧比例生成。",
+                    "examples": [
+                      "16:9",
+                      "9:16",
+                      "adaptive"
+                    ]
+                  },
+                  "seed": {
+                    "type": "integer",
+                    "description": "随机种子。可传 `-1`，或 `[0, 2147483647]`。不传时由上游自动生成。",
+                    "examples": [
+                      20240303,
+                      -1
+                    ]
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "description": "万相扩展参数。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `generate_audio` | boolean | 是否生成音轨，默认 `true` |\n| `prompt_extend` | boolean | 是否开启提示词智能改写，默认 `true`。传入文件或网页时必须为 `true` |\n| `watermark` | boolean | 是否添加水印，默认 `false` |\n| `content` | array | 图片、视频、音频。见下方 |\n| `media` | array | 文件或网页。见下方 |\n\n### `content` 元素\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `type` | string | `image_url` / `video_url` / `audio_url` |\n| `role` | string | 见下表。图片不写时按参考图提交 |\n| `image_url.url` | string | 图片公网地址。不要传 `asset://` |\n| `video_url.url` | string | 视频公网地址。不要传 `asset://` |\n| `audio_url.url` | string | 音频公网地址。不要传 `asset://` |\n\n| role | 适用 type | 说明 |\n|---|---|---|\n| `first_frame` | image_url | 首帧，最多 1 张。必须显式填写 |\n| `last_frame` | image_url | 尾帧，最多 1 张。可与首帧一起传 |\n| `reference_image` | image_url | 参考图，最多 10 张。JPEG/JPG/PNG/BMP/WEBP，单张不超过 20MB |\n| `reference_video` | video_url | 参考视频，最多 5 段。MP4/MOV，单段 1–15 秒，合计不超过 15 秒，单个不超过 100MB |\n| `reference_audio` | audio_url | 参考音频，最多 5 段。WAV/MP3，单段 1–15 秒，合计不超过 15 秒，单个不超过 15MB |\n\n首帧、尾帧不能和参考图、参考视频、参考音频、文件、网页同时使用。单次素材最多 20 个。\n\n### `media` 元素\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `type` | string | `file` 或 `link` |\n| `url` | string | 公网地址 |\n\n`file` 最多 1 个，支持 DOCX、DOC、XLSX、XLS、PPTX、PPT、PDF、TXT、KEY、PAGES、NUMBERS、MD，单个不超过 100MB，部分格式最多 50 页。`link` 最多 1 个，必须是无需登录即可访问的公开网页。文件和网页不能同时传。",
+                    "properties": {
+                      "generate_audio": {
+                        "type": "boolean",
+                        "description": "是否生成音轨。默认 `true`。",
+                        "examples": [
+                          true
+                        ]
+                      },
+                      "prompt_extend": {
+                        "type": "boolean",
+                        "description": "是否开启提示词智能改写。默认 `true`。传入文件或网页时必须为 `true`。",
+                        "examples": [
+                          true
+                        ]
+                      },
+                      "watermark": {
+                        "type": "boolean",
+                        "description": "是否添加水印。默认 `false`。"
+                      },
+                      "content": {
+                        "type": "array",
+                        "description": "图片、视频、音频。首帧写 `first_frame`，尾帧写 `last_frame`，参考素材写对应的 `reference_*`。",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "image_url",
+                                "video_url",
+                                "audio_url"
+                              ],
+                              "description": "`image_url` / `video_url` / `audio_url`"
+                            },
+                            "role": {
+                              "type": "string",
+                              "enum": [
+                                "first_frame",
+                                "last_frame",
+                                "reference_image",
+                                "reference_video",
+                                "reference_audio"
+                              ],
+                              "description": "图片不写时按参考图提交。首帧必须写 `first_frame`。"
+                            },
+                            "image_url": {
+                              "type": "object",
+                              "properties": {
+                                "url": {
+                                  "type": "string",
+                                  "description": "图片公网地址。不要传 `asset://`。"
+                                }
+                              }
+                            },
+                            "video_url": {
+                              "type": "object",
+                              "properties": {
+                                "url": {
+                                  "type": "string",
+                                  "description": "视频公网地址。不要传 `asset://`。"
+                                }
+                              }
+                            },
+                            "audio_url": {
+                              "type": "object",
+                              "properties": {
+                                "url": {
+                                  "type": "string",
+                                  "description": "音频公网地址。不要传 `asset://`。"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "media": {
+                        "type": "array",
+                        "description": "文件或网页。`type` 为 `file` 或 `link`。两者不能同时出现，也不能和首帧、尾帧一起传。",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "type",
+                            "url"
+                          ],
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "file",
+                                "link"
+                              ],
+                              "description": "`file` 参考文件，`link` 公开网页。"
+                            },
+                            "url": {
+                              "type": "string",
+                              "description": "公网地址。网页必须无需登录即可访问。"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "examples": {
+                "wan-3-0-t2v": {
+                  "summary": "万相 3.0 文生视频",
+                  "value": {
+                    "model": "wan3.0-video",
+                    "prompt": "一只白色小猫在阳光下的草地上缓慢行走，镜头稳定，画面自然真实",
+                    "resolution": "1080p",
+                    "ratio": "16:9",
+                    "duration": 5,
+                    "metadata": {
+                      "generate_audio": true,
+                      "prompt_extend": true,
+                      "watermark": false
+                    }
+                  }
+                },
+                "wan-3-0-prime-t2v": {
+                  "summary": "万相 3.0 高速版文生视频",
+                  "value": {
+                    "model": "wan3.0-video-prime",
+                    "prompt": "海边公路，镜头跟着一辆汽车向前，晚霞映在车身上",
+                    "resolution": "720p",
+                    "ratio": "16:9",
+                    "duration": 5
+                  }
+                },
+                "wan-3-0-first-frame": {
+                  "summary": "万相 3.0 首帧图生",
+                  "value": {
+                    "model": "wan3.0-video",
+                    "prompt": "小猫慢慢睁开眼睛，轻轻向前走了两步",
+                    "resolution": "1080p",
+                    "duration": 5,
+                    "metadata": {
+                      "content": [
+                        {
+                          "type": "image_url",
+                          "role": "first_frame",
+                          "image_url": {
+                            "url": "https://example.com/first.png"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                "wan-3-0-first-last": {
+                  "summary": "万相 3.0 首尾帧",
+                  "value": {
+                    "model": "wan3.0-video",
+                    "prompt": "从白天平稳过渡到黄昏",
+                    "duration": 5,
+                    "metadata": {
+                      "content": [
+                        {
+                          "type": "image_url",
+                          "role": "first_frame",
+                          "image_url": {
+                            "url": "https://example.com/first.png"
+                          }
+                        },
+                        {
+                          "type": "image_url",
+                          "role": "last_frame",
+                          "image_url": {
+                            "url": "https://example.com/last.png"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                "wan-3-0-reference": {
+                  "summary": "万相 3.0 参考图和参考视频",
+                  "value": {
+                    "model": "wan3.0-video",
+                    "prompt": "保持参考图里的角色，按参考视频的运镜生成一段新画面",
+                    "resolution": "720p",
+                    "ratio": "adaptive",
+                    "duration": 5,
+                    "metadata": {
+                      "content": [
+                        {
+                          "type": "image_url",
+                          "role": "reference_image",
+                          "image_url": {
+                            "url": "https://example.com/character.jpg"
+                          }
+                        },
+                        {
+                          "type": "video_url",
+                          "role": "reference_video",
+                          "video_url": {
+                            "url": "https://example.com/camera.mp4"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                "wan-3-0-file": {
+                  "summary": "万相 3.0 参考文件",
+                  "value": {
+                    "model": "wan3.0-video",
+                    "prompt": "按文档里的分镜生成一段说明视频",
+                    "duration": 8,
+                    "metadata": {
+                      "prompt_extend": true,
+                      "media": [
+                        {
+                          "type": "file",
+                          "url": "https://example.com/brief.pdf"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功创建视频生成任务",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "视频生成任务提交响应",
+                  "properties": {
+                    "task_id": {
+                      "type": "string",
+                      "description": "任务 ID，用于后续通过 GET /v1/video/generations/{task_id} 查询状态",
+                      "examples": [
+                        "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "任务初始状态。请使用 GET /v1/video/generations/{task_id} 轮询最终状态。",
+                      "examples": [
+                        "queued"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数错误。常见原因：没有 prompt 也没有素材、首帧和参考素材混用、文件和网页同时传入、传入了 asset://。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "description": "错误信息"
+                        },
+                        "type": {
+                          "type": "string",
+                          "description": "错误类型"
+                        },
+                        "code": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "错误代码"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

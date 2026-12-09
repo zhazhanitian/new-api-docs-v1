@@ -3,7 +3,7 @@
   "info": {
     "title": "创建视频生成任务",
     "version": "2.0.0",
-    "description": "提交视频生成任务。\n\n立即返回任务 ID，生成在后台执行，可通过 GET /v1/video/generations/:task_id 轮询状态和结果。\n\n> **Sora 系列**已拆至侧边栏「视频（Videos）→ Sora 系列」，**Veo 系列**已拆至「Veo 系列」，**HappyHorse 系列**已拆至「HappyHorse 系列」，**PixVerse 系列**已拆至「PixVerse 系列」，**Hailuo 系列**已拆至「Hailuo 系列」，**Vidu 系列**已拆至「Vidu 系列」，**可灵系列**已拆至「可灵系列」，**豆包 Seedance 系列**已拆至「豆包系列」。本页不再列出这些系列的模型。\n"
+    "description": "提交视频生成任务。\n\n立即返回任务 ID，生成在后台执行，可通过 GET /v1/video/generations/:task_id 轮询状态和结果。\n\n> **Sora 系列**已拆至侧边栏「视频（Videos）→ Sora 系列」，**Veo 系列**已拆至「Veo 系列」，**HappyHorse 系列**已拆至「HappyHorse 系列」，**PixVerse 系列**已拆至「PixVerse 系列」，**Hailuo 系列**已拆至「Hailuo 系列」，**Vidu 系列**已拆至「Vidu 系列」，**可灵系列**已拆至「可灵系列」，**豆包 Seedance 系列**已拆至「豆包系列」，**万相系列**已拆至「万相系列」。本页不再列出这些系列的模型。\n"
   },
   "tags": [
     {
@@ -26,7 +26,7 @@
           "视频（Videos）"
         ],
         "summary": "创建视频生成任务",
-        "description": "提交视频生成任务，支持文生视频、首帧、首尾帧、参考图和参考视频。\n\n素材通过 `metadata.content` 传入。\n\n立即返回任务 ID，生成在后台执行，可通过 GET /v1/video/generations/:task_id 轮询状态和结果。\n\n> **Sora 系列**已拆至侧边栏「视频（Videos）→ Sora 系列」，**Veo 系列**已拆至「Veo 系列」，**HappyHorse 系列**已拆至「HappyHorse 系列」，**PixVerse 系列**已拆至「PixVerse 系列」，**Hailuo 系列**已拆至「Hailuo 系列」，**Vidu 系列**已拆至「Vidu 系列」，**可灵系列**已拆至「可灵系列」，**豆包 Seedance 系列**已拆至「豆包系列」。本页不再列出这些系列的模型。\n",
+        "description": "提交视频生成任务，支持文生视频、首帧、首尾帧、参考图和参考视频。\n\n素材通过 `metadata.content` 传入。\n\n立即返回任务 ID，生成在后台执行，可通过 GET /v1/video/generations/:task_id 轮询状态和结果。\n\n> **Sora 系列**已拆至侧边栏「视频（Videos）→ Sora 系列」，**Veo 系列**已拆至「Veo 系列」，**HappyHorse 系列**已拆至「HappyHorse 系列」，**PixVerse 系列**已拆至「PixVerse 系列」，**Hailuo 系列**已拆至「Hailuo 系列」，**Vidu 系列**已拆至「Vidu 系列」，**可灵系列**已拆至「可灵系列」，**豆包 Seedance 系列**已拆至「豆包系列」，**万相系列**已拆至「万相系列」。本页不再列出这些系列的模型。\n",
         "operationId": "createvideogeneration",
         "parameters": [],
         "requestBody": {
@@ -42,7 +42,7 @@
                 "properties": {
                   "model": {
                     "type": "string",
-                    "description": "模型 ID。\n\n| 模型 | 说明 |\n|---|---|\n| Hunyuan 1.5 | 不传 Duration / Resolution / AspectRatio |\n| Mingmou 1.0 | 不传 Duration / Resolution / AspectRatio |\n\n> Sora 见「Sora 系列」文档，Veo 见「Veo 系列」文档，HappyHorse 见「HappyHorse 系列」文档，PixVerse 见「PixVerse 系列」文档，Hailuo 见「Hailuo 系列」文档，Vidu 见「Vidu 系列」文档，可灵见「可灵系列」文档，豆包 Seedance 见「豆包系列」文档。请求体中的 `model` 取值见各系列文档。",
+                    "description": "模型 ID。\n\n| 模型 | 说明 |\n|---|---|\n| Hunyuan 1.5 | 不传 Duration / Resolution / AspectRatio |\n| Mingmou 1.0 | 不传 Duration / Resolution / AspectRatio |\n\n> Sora 见「Sora 系列」文档，Veo 见「Veo 系列」文档，HappyHorse 见「HappyHorse 系列」文档，PixVerse 见「PixVerse 系列」文档，Hailuo 见「Hailuo 系列」文档，Vidu 见「Vidu 系列」文档，可灵见「可灵系列」文档，豆包 Seedance 见「豆包系列」文档，万相见「万相系列」文档。请求体中的 `model` 取值见各系列文档。",
                     "examples": [
                       "hunyuan-video-1.5"
                     ]
@@ -57,7 +57,7 @@
                   },
                   "duration": {
                     "type": "number",
-                    "description": "视频时长（秒）。各模型对时长的支持方式不同：\n\n| 模型 | 合法值 | 默认值 | 实现行为 |\n|---|---|---|---|\n| Hunyuan | 不支持 | — | **忽略此字段** |\n| Mingmou | 不支持 | — | **忽略此字段** |\n\n> Sora 时长见「Sora 系列」文档，Veo 时长见「Veo 系列」文档，HappyHorse 时长见「HappyHorse 系列」文档，PixVerse 时长见「PixVerse 系列」文档，Hailuo 时长见「Hailuo 系列」文档，Vidu 时长见「Vidu 系列」文档，可灵时长见「可灵系列」文档，豆包 Seedance 时长见「豆包系列」文档。",
+                    "description": "视频时长（秒）。各模型对时长的支持方式不同：\n\n| 模型 | 合法值 | 默认值 | 实现行为 |\n|---|---|---|---|\n| Hunyuan | 不支持 | — | **忽略此字段** |\n| Mingmou | 不支持 | — | **忽略此字段** |\n\n> Sora 时长见「Sora 系列」文档，Veo 时长见「Veo 系列」文档，HappyHorse 时长见「HappyHorse 系列」文档，PixVerse 时长见「PixVerse 系列」文档，Hailuo 时长见「Hailuo 系列」文档，Vidu 时长见「Vidu 系列」文档，可灵时长见「可灵系列」文档，豆包 Seedance 时长见「豆包系列」文档，万相时长见「万相系列」文档。",
                     "examples": [
                       5,
                       8,
@@ -66,11 +66,11 @@
                   },
                   "resolution": {
                     "type": "string",
-                    "description": "分辨率。Hunyuan、Mingmou 不支持，传入后忽略。\n\n> Sora 的分辨率见「Sora 系列」文档，Veo 见「Veo 系列」文档，HappyHorse 见「HappyHorse 系列」文档，PixVerse 见「PixVerse 系列」文档，Hailuo 见「Hailuo 系列」文档，Vidu 见「Vidu 系列」文档，可灵见「可灵系列」文档，豆包 Seedance 见「豆包系列」文档。"
+                    "description": "分辨率。Hunyuan、Mingmou 不支持，传入后忽略。\n\n> Sora 的分辨率见「Sora 系列」文档，Veo 见「Veo 系列」文档，HappyHorse 见「HappyHorse 系列」文档，PixVerse 见「PixVerse 系列」文档，Hailuo 见「Hailuo 系列」文档，Vidu 见「Vidu 系列」文档，可灵见「可灵系列」文档，豆包 Seedance 见「豆包系列」文档，万相见「万相系列」文档。"
                   },
                   "ratio": {
                     "type": "string",
-                    "description": "宽高比。Hunyuan、Mingmou 不支持，传入后忽略。\n\n> Sora 的宽高比见「Sora 系列」文档，Veo 见「Veo 系列」文档，HappyHorse 见「HappyHorse 系列」文档，PixVerse 见「PixVerse 系列」文档，Hailuo 见「Hailuo 系列」文档，Vidu 见「Vidu 系列」文档，可灵见「可灵系列」文档，豆包 Seedance 见「豆包系列」文档。"
+                    "description": "宽高比。Hunyuan、Mingmou 不支持，传入后忽略。\n\n> Sora 的宽高比见「Sora 系列」文档，Veo 见「Veo 系列」文档，HappyHorse 见「HappyHorse 系列」文档，PixVerse 见「PixVerse 系列」文档，Hailuo 见「Hailuo 系列」文档，Vidu 见「Vidu 系列」文档，可灵见「可灵系列」文档，豆包 Seedance 见「豆包系列」文档，万相见「万相系列」文档。"
                   },
                   "seed": {
                     "type": "integer",
@@ -81,34 +81,12 @@
                   },
                   "metadata": {
                     "type": "object",
-                    "description": "扩展参数。可灵、Vidu、Hailuo、PixVerse、HappyHorse、Veo、Sora、豆包见各自系列文档。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `content` | array | 素材列表。见下方元素字段 |\n| `negative_prompt` | string | 反向提示词。Hunyuan / Mingmou |\n| `enhance_prompt` | string | 自动优化提示词，`Enabled` / `Disabled`。Hunyuan / Mingmou |\n| `audio_generation` | string | 是否生成 AI 音频，`Enabled` / `Disabled`。有值即转发 |\n| `enhance_switch` | string | 视频超分增强，`Enabled` / `Disabled`。Hunyuan / Mingmou |\n\n### `content` 元素结构\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `type` | string | `image_url` / `video_url` / `audio_url` |\n| `role` | string | 见下表。各系列可用取值不同 |\n| `image_url.url` | string | 图片地址 |\n| `video_url.url` | string | 视频地址 |\n| `audio_url.url` | string | 音频地址 |\n| `reference_type` | string | 写在对应那一项上。细节见各系列文档 |\n| `name` | string | PixVerse 在提示词里用 `@名字` 引用，见「PixVerse 系列」 |\n\n**`role` 取值：**\n\n| role | 适用 type | 说明 |\n|---|---|---|\n| `first_frame` | image_url | 首帧。必须显式填写，省略时按参考图提交 |\n| `last_frame` | image_url | 尾帧 |\n| `reference_image` | image_url | 参考图 |\n| `reference_video` | video_url | 参考视频 |\n| `reference_audio` | audio_url | 参考音频 |\n",
+                    "description": "扩展参数。可灵、Vidu、Hailuo、PixVerse、HappyHorse、Veo、Sora、豆包见各自系列文档。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `content` | array | 素材列表。见下方元素字段 |\n| `negative_prompt` | string | 反向提示词。Hunyuan / Mingmou |\n| `prompt_extend` | boolean | 是否开启提示词智能改写，`true` / `false`。Hunyuan / Mingmou |\n| `generate_audio` | boolean | 是否生成音轨，`true` 开启，`false` 关闭。不传则用该模型的默认值 |\n| `enhance_switch` | string | 视频超分增强，`Enabled` / `Disabled`。Hunyuan / Mingmou |\n\n### `content` 元素结构\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `type` | string | `image_url` / `video_url` / `audio_url` |\n| `role` | string | 见下表。各系列可用取值不同 |\n| `image_url.url` | string | 图片地址 |\n| `video_url.url` | string | 视频地址 |\n| `audio_url.url` | string | 音频地址 |\n| `reference_type` | string | 写在对应那一项上。细节见各系列文档 |\n| `name` | string | PixVerse 在提示词里用 `@名字` 引用，见「PixVerse 系列」 |\n\n**`role` 取值：**\n\n| role | 适用 type | 说明 |\n|---|---|---|\n| `first_frame` | image_url | 首帧。必须显式填写，省略时按参考图提交 |\n| `last_frame` | image_url | 尾帧 |\n| `reference_image` | image_url | 参考图 |\n| `reference_video` | video_url | 参考视频 |\n| `reference_audio` | audio_url | 参考音频 |\n",
                     "additionalProperties": true,
                     "properties": {
                       "negative_prompt": {
                         "type": "string",
                         "description": "反向提示词，描述不希望在视频中出现的元素。支持模型：Hunyuan / Mingmou。"
-                      },
-                      "enhance_prompt": {
-                        "type": "string",
-                        "enum": [
-                          "Enabled",
-                          "Disabled"
-                        ],
-                        "description": "自动优化提示词，取值 `\"Enabled\"` / `\"Disabled\"`。支持模型：Hunyuan / Mingmou。",
-                        "examples": [
-                          "Enabled"
-                        ]
-                      },
-                      "audio_generation": {
-                        "type": "string",
-                        "enum": [
-                          "Enabled",
-                          "Disabled"
-                        ],
-                        "description": "是否开启 AI 音频生成，取值 `\"Enabled\"` / `\"Disabled\"`。有值就原样转发给上游，不再按模型过滤。上游不支持时由上游忽略或报错。",
-                        "examples": [
-                          "Enabled"
-                        ]
                       },
                       "enhance_switch": {
                         "type": "string",
@@ -123,7 +101,7 @@
                       },
                       "content": {
                         "type": "array",
-                        "description": "素材列表。`type` 为 `image_url` / `video_url` / `audio_url`，`role` 为 `first_frame`、`last_frame`、`reference_image`、`reference_video`、`reference_audio`。不写 `role` 的图片按参考图处理。`reference_type` 与 `name` 写在对应项上。\n\n| 模型 | 首帧 | 尾帧 | 参考图 | 参考视频 |\n|---|:---:|:---:|:---:|:---:|\n| Hunyuan | ✅ | ❌ | ✅ | ❌ |\n| Mingmou | 文档未明确 | ❌ | 文档未明确 | ❌ |\n\n> Sora 见「Sora 系列」文档，Veo 见「Veo 系列」文档，HappyHorse 见「HappyHorse 系列」文档，PixVerse 见「PixVerse 系列」文档，Hailuo 见「Hailuo 系列」文档，Vidu 见「Vidu 系列」文档，可灵见「可灵系列」文档，豆包 Seedance 见「豆包系列」文档。\n",
+                        "description": "素材列表。`type` 为 `image_url` / `video_url` / `audio_url`，`role` 为 `first_frame`、`last_frame`、`reference_image`、`reference_video`、`reference_audio`。不写 `role` 的图片按参考图处理。`reference_type` 与 `name` 写在对应项上。\n\n| 模型 | 首帧 | 尾帧 | 参考图 | 参考视频 |\n|---|:---:|:---:|:---:|:---:|\n| Hunyuan | ✅ | ❌ | ✅ | ❌ |\n| Mingmou | 文档未明确 | ❌ | 文档未明确 | ❌ |\n\n> Sora 见「Sora 系列」文档，Veo 见「Veo 系列」文档，HappyHorse 见「HappyHorse 系列」文档，PixVerse 见「PixVerse 系列」文档，Hailuo 见「Hailuo 系列」文档，Vidu 见「Vidu 系列」文档，可灵见「可灵系列」文档，豆包 Seedance 见「豆包系列」文档，万相见「万相系列」文档。\n",
                         "items": {
                           "type": "object",
                           "properties": {
@@ -184,13 +162,27 @@
                             }
                           }
                         }
+                      },
+                      "prompt_extend": {
+                        "type": "boolean",
+                        "description": "是否开启提示词智能改写。`true` 开启，`false` 关闭。",
+                        "examples": [
+                          true
+                        ]
+                      },
+                      "generate_audio": {
+                        "type": "boolean",
+                        "description": "是否生成音轨。`true` 开启，`false` 关闭。不传则用该模型的默认值。",
+                        "examples": [
+                          true
+                        ]
                       }
                     },
                     "x-apifox-orders": [
                       "content",
                       "negative_prompt",
-                      "enhance_prompt",
-                      "audio_generation",
+                      "prompt_extend",
+                      "generate_audio",
                       "enhance_switch"
                     ]
                   }
