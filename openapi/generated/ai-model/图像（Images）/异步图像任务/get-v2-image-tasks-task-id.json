@@ -100,9 +100,51 @@
                               "b64_json": {
                                 "type": "string",
                                 "description": "Base64 编码图片数据（response_format=b64_json 时有值）"
+                              },
+                              "size": {
+                                "type": "string",
+                                "description": "图像宽高像素值，格式为宽x高，例如 `2048x2048`。Seedream 5.5、5.0 Pro、5.0 Flash 返回。"
+                              },
+                              "output_format": {
+                                "type": "string",
+                                "description": "这张图的输出格式，`png` 或 `jpeg`。图层拆分时，该字段只描述底图；图层始终是 png。"
+                              },
+                              "background": {
+                                "type": "string",
+                                "description": "这张图的实际透明度。`transparent` 表示存在透明或半透明像素，`opaque` 表示整体不透明。Seedream 5.5 返回，可能和请求里的 `background` 不同。"
+                              },
+                              "z_index": {
+                                "type": "integer",
+                                "description": "图层叠放顺序。底图固定为 `0`，图层从 `1` 递增，数值越大越靠上。图层拆分时返回。"
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "图层名称。图层拆分时由模型根据主体生成。"
+                              },
+                              "description": {
+                                "type": "string",
+                                "description": "图层描述，比 `name` 更具体，例如颜色、状态、材质。图层拆分时返回。"
+                              },
+                              "bounding_box": {
+                                "type": "object",
+                                "description": "图层在输出底图坐标系中的边界框。底图不返回。`absolute` 和 `normalized` 都是 `[left, top, right, bottom]`。`absolute` 单位是像素，底图左上角为 `(0, 0)`。`normalized` 把坐标换算到 `0`–`1000`。",
+                                "properties": {
+                                  "absolute": {
+                                    "type": "array",
+                                    "items": {"type": "integer"}
+                                  },
+                                  "normalized": {
+                                    "type": "array",
+                                    "items": {"type": "integer"}
+                                  }
+                                }
+                              },
+                              "text_recognition": {
+                                "type": "object",
+                                "description": "规整文字图层的文本和样式。仅 Seedream 5.5 在 `text_recognition` 为 `true`、且该图层被判定为规整文字时返回。`text` 是完整文本，行间用换行符分隔。`lines[].bounding_box` 的坐标规则与图层 `bounding_box` 相同。`lines[].runs[].style` 包含 `similar_font_family`、`foreground_color`（`#RRGGBB`）、`bold`、`italic`、`underline`、`strikethrough`、`shadow`、`translucent`。艺术字和手写体不返回。"
                               }
                             },
-                            "x-apifox-orders": ["url", "b64_json"]
+                            "x-apifox-orders": ["url", "b64_json", "size", "output_format", "background", "z_index", "name", "description", "bounding_box", "text_recognition"]
                           },
                           "examples": [[{"url": "https://example.com/generated.png"}]]
                         },

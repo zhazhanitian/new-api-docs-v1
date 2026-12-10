@@ -39,8 +39,9 @@
                 "properties": {
                   "model": {
                     "type": "string",
-                    "description": "模型名称。\n\n| 模型 ID | 说明 |\n|---|---|\n| `doubao-seedream-5.0-pro` | Seedream 5.0 Pro，`resolution` 为 `1K` / `1.5K` / `2K`，不传默认 `2K`。参考图最多 10 张 |\n| `doubao-seedream-5.0-lite` | Seedream 5.0 Lite，`resolution` 为 `2K` / `3K` / `4K`，不传默认 `2K`。参考图最多 14 张 |\n| `doubao-seedream-5.0-flash` | Seedream 5.0 Flash，`resolution` 为 `1K` / `1.5K` / `2K`，不传默认 `2K`。参考图最多 10 张 |\n| `doubao-seedream-5-0-260128` | Seedream 5.0 Lite，`resolution` 为 `2K` / `3K` / `4K` |\n| `doubao-seedream-4-5-251128` | Seedream 4.5，`resolution` 为 `2K` / `4K` |\n",
+                    "description": "模型名称。\n\n| 模型 ID | 说明 |\n|---|---|\n| `doubao-seedream-5.5` | Seedream 5.5。图片生成时 `resolution` 为 `1K` / `1.5K` / `2K`，不传默认 `2K`。只生成 1 张。参考图最多 10 张。支持透明底和图层拆分 |\n| `doubao-seedream-5.0-pro` | Seedream 5.0 Pro，`resolution` 为 `1K` / `1.5K` / `2K`，不传默认 `2K`。只生成 1 张。参考图最多 10 张。支持图层拆分 |\n| `doubao-seedream-5.0-lite` | Seedream 5.0 Lite，`resolution` 为 `2K` / `3K` / `4K`，不传默认 `2K`。参考图最多 14 张 |\n| `doubao-seedream-5.0-flash` | Seedream 5.0 Flash，`resolution` 为 `1K` / `1.5K` / `2K`，不传默认 `2K`。只生成 1 张。参考图最多 10 张。支持图层拆分 |\n| `doubao-seedream-5-0-260128` | Seedream 5.0 Lite，`resolution` 为 `2K` / `3K` / `4K` |\n| `doubao-seedream-4-5-251128` | Seedream 4.5，`resolution` 为 `2K` / `4K` |\n| `doubao-seedream-4-0-250828` | Seedream 4.0，`resolution` 为 `1K` / `2K` / `4K`。支持组图，参考图最多 14 张 |\n",
                     "examples": [
+                      "doubao-seedream-5.5",
                       "doubao-seedream-5.0-pro",
                       "doubao-seedream-5.0-lite",
                       "doubao-seedream-5.0-flash",
@@ -50,7 +51,7 @@
                   },
                   "prompt": {
                     "type": "string",
-                    "description": "图像描述提示词。豆包 Seedream 系列建议不超过 300 汉字或 600 英文单词。",
+                    "description": "图像描述提示词。图片生成时必填。图层拆分（`extra_fields.layer_decomposition` 为 `true`）时可选；不传时，模型自动识别图片中的主要元素并拆成独立图层。豆包 Seedream 系列建议不超过 300 汉字或 600 英文单词。",
                     "examples": [
                       "一只橙色的猫坐在窗台上，背景是城市夜景"
                     ]
@@ -67,32 +68,32 @@
                         }
                       }
                     ],
-                    "description": "图生图 / 多图融合的输入图片，支持图片 URL 或 Base64 编码字符串。单张传字符串，多张传字符串数组（最多 14 张，视模型而定）。\n\n**豆包 Seedream 系列图片输入限制：**\n- 支持格式：jpeg、png、webp、bmp、tiff、gif、heic、heif\n- 宽高比（宽/高）范围：[1/16, 16]\n- 宽高长度（px）> 14\n- 大小：不超过 30MB\n- 总像素：不超过 36000000px（6000x6000）\n- `doubao-seedream-5.0-pro`、`doubao-seedream-5.0-flash` 最多 10 张；`doubao-seedream-5.0-lite`、`doubao-seedream-5-0-260128`、`doubao-seedream-4-5-251128` 最多 14 张。\n"
+                    "description": "图生图 / 多图融合的输入图片，支持图片 URL 或 Base64 编码字符串。单张传字符串，多张传字符串数组。\n\n**图片生成：**\n- 格式：jpeg、png、webp、bmp、tiff、gif、heic、heif\n- 宽高比（宽/高）范围：[1/16, 16]\n- 宽高长度（px）> 14\n- 大小：不超过 30MB\n- 总像素：不超过 36000000px（6000x6000）\n- `doubao-seedream-5.5`、`doubao-seedream-5.0-pro`、`doubao-seedream-5.0-flash` 最多 10 张\n- `doubao-seedream-5.0-lite`、`doubao-seedream-5-0-260128`、`doubao-seedream-4-5-251128`、`doubao-seedream-4-0-250828` 最多 14 张\n\n**图层拆分：** `layer_decomposition` 为 `true` 时必须且只能传 1 张，格式只接受 png、jpeg。总像素范围为 512x512（262144）到 6000x6000（36000000）。\n"
                   },
                   "n": {
                     "type": "integer",
-                    "description": "生成图像数量。默认 1。\n\n**豆包 Seedream 系列**：`n` 映射为组图生成的 `max_images`（最多允许生成的张数上限），模型以 `auto` 模式根据 prompt 自主推理实际生成张数，最终张数 ≤ `n`。如需精确控制张数，建议在 prompt 中明确描述（如「生成 4 张不同风格的图片」）。支持范围 1-15。\n",
+                    "description": "生成图像数量。默认 1。\n\n`doubao-seedream-5.5`、`doubao-seedream-5.0-pro`、`doubao-seedream-5.0-flash` 只生成 1 张。传入大于 1 返回 400。\n\n`doubao-seedream-5.0-lite`、`doubao-seedream-5-0-260128`、`doubao-seedream-4-5-251128`、`doubao-seedream-4-0-250828`：`n` 是本次最多生成张数，取值 1–15。参考图张数和最终生成张数加起来不超过 15。文生图最多 15 张，传入 1 张参考图时最多生成 14 张。\n",
                     "examples": [
                       1
                     ]
                   },
                   "resolution": {
                     "type": "string",
-                    "description": "分辨率档位。与像素 `size` 同时出现时返回 400。\n\n| 模型 | 取值 | 说明 |\n|---|---|---|\n| `doubao-seedream-5.0-pro`、`doubao-seedream-5.0-flash` | `1K` / `1.5K` / `2K` | 不传默认 `2K` |\n| `doubao-seedream-5.0-lite`、`doubao-seedream-5-0-260128` | `2K` / `3K` / `4K` | 不传默认 `2K` |\n| `doubao-seedream-4-5-251128` | `2K` / `4K` | 不传默认 `2K` |\n",
+                    "description": "分辨率档位。与像素 `size` 同时出现时返回 400。\n\n| 模型 | 取值 | 说明 |\n|---|---|---|\n| `doubao-seedream-5.5`、`doubao-seedream-5.0-pro`、`doubao-seedream-5.0-flash` | `1K` / `1.5K` / `2K` | 图片生成不传默认 `2K` |\n| `doubao-seedream-5.0-lite`、`doubao-seedream-5-0-260128` | `2K` / `3K` / `4K` | 不传默认 `2K` |\n| `doubao-seedream-4-5-251128` | `2K` / `4K` | 不传默认 `2K` |\n| `doubao-seedream-4-0-250828` | `1K` / `2K` / `4K` | 不传默认 `2K` |\n\n图层拆分时，这里的档位会原样作为上游 `size`，只接受 `1K` / `1.5K` / `2K`。不传 `resolution`、也不传像素 `size` 时，上游 `size` 为 `auto`。\n",
                     "examples": [
                       "2K"
                     ]
                   },
                   "ratio": {
                     "type": "string",
-                    "description": "宽高比。与 `size` 同时出现时返回 400。\n\n| 模型 | 取值 | 说明 |\n|---|---|---|\n| Seedream 4.5、5.0 Lite、5.0 Pro、5.0 Flash | `1:1` / `4:3` / `3:4` / `16:9` / `9:16` / `3:2` / `2:3` / `21:9` | 不传默认 `1:1` |\n",
+                    "description": "宽高比。与 `size` 同时出现时返回 400。图层拆分时传入返回 400。\n\n| 模型 | 取值 | 说明 |\n|---|---|---|\n| Seedream 5.5、4.5、4.0、5.0 Lite、5.0 Pro、5.0 Flash | `1:1` / `4:3` / `3:4` / `16:9` / `9:16` / `3:2` / `2:3` / `21:9` | 图片生成不传默认 `1:1` |\n",
                     "examples": [
                       "16:9"
                     ]
                   },
                   "size": {
                     "type": "string",
-                    "description": "只写宽x高，例如 `1536x1024`。不能再写 `16:9`、`1K`、`2K`。与 `ratio` 同时出现时返回 400。与 `resolution` 同时出现也返回 400。\n\n| 模型 | 是否支持 | 规则 |\n|---|---|---|\n| Seedream 4.5、5.0 Lite、5.0 Pro、5.0 Flash | 支持 | 宽高比 1/16–16。也可以直接传宽x高。建议优先用 `resolution` 和 `ratio` |\n",
+                    "description": "只写宽x高，例如 `2048x2048`。不能再写 `16:9`、`1K`、`2K`。与 `ratio` 同时出现时返回 400。与 `resolution` 同时出现也返回 400。图层拆分时传入像素 `size` 返回 400。\n\n| 模型 | 是否支持 | 规则 |\n|---|---|---|\n| Seedream 5.5 | 支持 | 图片生成时总像素 [921600, 8294400]，宽高比 [1/16, 16]。也可以用 `resolution` 和 `ratio` |\n| Seedream 5.0 Pro、5.0 Flash | 支持 | 图片生成时总像素 [921600, 4624220]，宽高比 [1/16, 16]。也可以用 `resolution` 和 `ratio` |\n| Seedream 4.5、4.0、5.0 Lite | 支持 | 宽高比 1/16–16。也可以直接传宽x高。建议优先用 `resolution` 和 `ratio` |\n",
                     "examples": [
                       "2048x2048"
                     ]
@@ -106,7 +107,7 @@
                   },
                   "output_format": {
                     "type": "string",
-                    "description": "输出图像文件格式。不传时跟随模型默认值。\n\n**豆包 Seedream 5.0**：支持 `jpeg` / `png` / `webp`，包括 `doubao-seedream-5.0-pro`、`doubao-seedream-5.0-lite`、`doubao-seedream-5.0-flash`、`doubao-seedream-5-0-260128`。4.5 不支持。\n",
+                    "description": "输出图像文件格式。不传时跟随模型默认值。\n\n`doubao-seedream-5.5`：`png` / `jpeg`，默认 `png`。\n\n`doubao-seedream-5.0-pro`、`doubao-seedream-5.0-flash`：`png` / `jpeg`，默认 `jpeg`。\n\n`doubao-seedream-5.0-lite`、`doubao-seedream-5-0-260128`：`jpeg` / `png` / `webp`。\n\n4.5 不支持。图层拆分时，`output_format` 只决定底图，图层始终是 png。`jpeg` 和 `background=transparent` 同时出现返回 400。\n",
                     "examples": [
                       "jpeg"
                     ]
@@ -117,11 +118,31 @@
                   },
                   "extra_fields": {
                     "type": "object",
-                    "description": "模型扩展参数。下表没写的字段会被忽略。写了取值的字段，传表外的值会返回 400。\n\n| 参数 | 类型 | 取值 | 支持模型 | 说明 |\n|---|---|---|---|---|\n| `guidance_scale` | number | 推荐 `1`–`5` | Seedream 4.5、5.0 Lite、5.0 Pro、5.0 Flash | 提示词贴合强度。数值越大，画面越跟着 prompt 走 |\n",
+                    "description": "模型扩展参数。字段都写在这一层，网关会组装成上游需要的对象。下表没写的字段会被忽略。写了取值的字段，传表外的值会返回 400。\n\n| 参数 | 类型 | 取值 | 支持模型 | 说明 |\n|---|---|---|---|---|\n| `optimize_prompt_mode` | string | 不传等于 `standard` | 5.5、5.0 Flash 只接受 `standard`。5.0 Pro、4.0 接受 `standard` 或 `fast`。5.0 Lite、4.5 传入返回 400 | `standard`：质量更高，耗时较长。`fast`：耗时更短，效果略低 |\n| `background` | string | 见说明 | 5.5：`auto` / `transparent` / `opaque`，默认 `auto`。5.0 Pro、5.0 Flash：`transparent` / `opaque`，默认 `opaque` | `auto`：根据提示词和 `output_format` 自动判断。输出格式为 `jpeg` 时不带透明通道。`transparent`：输出带透明通道的图片（RGBA 图）。`opaque`：输出不带透明通道的图片（RGB 图）。图层拆分时不能传。`transparent` 需要 `output_format=png`。5.0 Pro、5.0 Flash 的透明底只接受 1 张本身带透明通道的参考图，不能文生透明图。5.5 可以文生透明图，也可以最多用 10 张参考图，参考图不必本身透明 |\n| `layer_decomposition` | boolean | 默认 `false` | 5.5、5.0 Pro、5.0 Flash | `true` 时把 1 张图拆成 1 张底图和多个透明 PNG 图层。必须且只能传 1 张参考图。任一图层失败则整次请求失败。5.5 最多 1 张底图加 99 个图层。5.0 Pro、5.0 Flash 最多 1 张底图加 16 个图层 |\n| `layer_max_images` | integer | `2`–`100`，默认 `30` | 仅 5.5，且 `layer_decomposition` 为 `true` | 本次最多输出的图片总数，包含底图。数值越大，拆分通常越细 |\n| `text_recognition` | boolean | 默认 `false` | 仅 5.5，且 `layer_decomposition` 为 `true` | `true` 时对规整文字图层返回文本和样式。艺术字、手写体不返回 |\n| `guidance_scale` | number | 推荐 `1`–`5` | Seedream 4.5、5.0 Lite、5.0 Pro、5.0 Flash。5.5 传入返回 400 | 提示词贴合强度。数值越大，画面越跟着 prompt 走 |\n",
                     "properties": {
+                      "optimize_prompt_mode": {
+                        "type": "string",
+                        "description": "提示词优化模式。不传等于 `standard`。`standard` 质量更高、耗时较长；`fast` 耗时更短、效果略低。5.5 和 5.0 Flash 只接受 `standard`。5.0 Pro 和 4.0 接受 `standard` 或 `fast`。"
+                      },
+                      "background": {
+                        "type": "string",
+                        "description": "透明通道模式。`auto`：根据提示词和 `output_format` 自动判断，输出格式为 `jpeg` 时不带透明通道。`transparent`：输出带透明通道的图片（RGBA 图）。`opaque`：输出不带透明通道的图片（RGB 图）。5.5 取值 `auto`、`transparent`、`opaque`，默认 `auto`。5.0 Pro 和 5.0 Flash 取值 `transparent`、`opaque`，默认 `opaque`。图层拆分时不能传。"
+                      },
+                      "layer_decomposition": {
+                        "type": "boolean",
+                        "description": "是否开启图层拆分。`true` 时必须且只能传 1 张参考图，输出 1 张底图和多个透明 PNG 图层。"
+                      },
+                      "layer_max_images": {
+                        "type": "integer",
+                        "description": "图层拆分最多输出的图片总数，包含底图。仅 Seedream 5.5，取值 2–100，默认 30。"
+                      },
+                      "text_recognition": {
+                        "type": "boolean",
+                        "description": "图层拆分时是否返回规整文字的文本和样式。仅 Seedream 5.5，默认 false。艺术字和手写体不返回。"
+                      },
                       "guidance_scale": {
                         "type": "number",
-                        "description": "引导强度，控制生成图与提示词的贴合程度。豆包 Seedream 系列支持，推荐取值范围 1-5。"
+                        "description": "引导强度，控制生成图与提示词的贴合程度。Seedream 4.5、5.0 Lite、5.0 Pro、5.0 Flash 支持，推荐取值范围 1-5。5.5 不支持。"
                       }
                     }
                   }
