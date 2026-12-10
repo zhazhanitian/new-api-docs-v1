@@ -7,7 +7,7 @@
   },
   "tags": [
     {
-      "name": "视频（Videos）/Hailuo 系列"
+      "name": "视频（Videos）/MiniMax Hailuo 系列"
     }
   ],
   "components": {
@@ -23,7 +23,7 @@
     "/v1/video/generations": {
       "post": {
         "tags": [
-          "视频（Videos）/Hailuo 系列"
+          "视频（Videos）/MiniMax Hailuo 系列"
         ],
         "summary": "Hailuo 视频生成",
         "description": "提交 Hailuo 视频生成任务。02、2.3、2.3-fast 为文生和首帧。H3 另支持参考生和首尾帧。非法参数由上游拒绝。",
@@ -42,7 +42,7 @@
                 "properties": {
                   "model": {
                     "type": "string",
-                    "description": "模型 ID。\n\n| 模型 | 说明 |\n|---|---|\n| Hailuo 02 | 文生、首帧。时长 `6` / `10`，分辨率 `768P` / `1080P` |\n| Hailuo 2.3 | 同 02 |\n| Hailuo 2.3 Fast | 同 02 |\n| Hailuo H3 | 文生、参考生、首尾帧。时长 `4`–`15` 秒。分辨率写 `resolution`，宽高比写 `ratio` |\n",
+                    "description": "模型 ID。\n\n| 模型 | 说明 |\n|---|---|\n| Hailuo 02 | 文生、首帧。时长 `6` / `10`，分辨率 `768P` / `1080P` |\n| Hailuo 2.3 | 同 02 |\n| Hailuo 2.3 Fast | 同 02 |\n| Hailuo H3 | 文生、参考生、首尾帧。时长 `4`–`15` 秒。分辨率 `768P` / `1080P` / `2K` / `4K`，宽高比 `21:9` / `16:9` / `4:3` / `1:1` / `3:4` / `9:16`。首尾帧不传宽高比 |\n",
                     "examples": [
                       "hailuo-video-02",
                       "hailuo-video-h3"

@@ -1,0 +1,26 @@
+---
+title: HappyWan 视频生成
+full: true
+_openapi:
+  method: POST
+  toc: []
+  structuredData:
+    headings: []
+    contents:
+      - content: |
+          提交 HappyWan 视频生成任务。
+
+          请求地址与统一视频接口相同，参数以本页为准。
+---
+
+提交 HappyWan 视频生成任务（文生、首帧、首尾帧、参考生视频、编辑、延长）。
+
+请求地址仍为 `POST /v1/video/generations`，完成后用 `GET /v1/video/generations/{task_id}` 查询。
+
+`happywan` 和 `happywan-prime` 字段相同，高速版只换模型名。不传素材时 `prompt` 必填。
+
+图片、视频、音频放在 `metadata.content`。首帧写 `role=first_frame`，尾帧写 `last_frame`。音轨用 `metadata.generate_audio`。`metadata.omni_reference_task_type` 指定子任务：`auto` 自动判断，`reference` 参考生成，`edit` 编辑已有视频，`extend` 延长已有视频。不要传 `asset://`。`seed` 和 `metadata.prompt_extend` 传入后不会转给上游。
+
+各字段说明见下方接口文档。
+
+<APIPage document={"openapi/generated/ai-model/视频（Videos）/HappyWan系列/post-v1-video-generations-happywan.json"} operations={[{"path":"/v1/video/generations","method":"post"}]} />

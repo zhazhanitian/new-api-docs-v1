@@ -3,7 +3,7 @@
   "info": {
     "title": "创建视频生成任务",
     "version": "2.0.0",
-    "description": "提交视频生成任务。\n\n立即返回任务 ID，生成在后台执行，可通过 GET /v1/video/generations/:task_id 轮询状态和结果。\n\n> **Sora 系列**已拆至侧边栏「视频（Videos）→ Sora 系列」，**Veo 系列**已拆至「Veo 系列」，**HappyHorse 系列**已拆至「HappyHorse 系列」，**PixVerse 系列**已拆至「PixVerse 系列」，**Hailuo 系列**已拆至「Hailuo 系列」，**Vidu 系列**已拆至「Vidu 系列」，**可灵系列**已拆至「可灵系列」，**豆包 Seedance 系列**已拆至「豆包系列」，**万相系列**已拆至「万相系列」。本页不再列出这些系列的模型。\n"
+    "description": "提交视频生成任务。\n\n立即返回任务 ID，生成在后台执行，可通过 GET /v1/video/generations/:task_id 轮询状态和结果。\n\n> **Sora 系列**已拆至侧边栏「视频（Videos）→ Sora 系列」，**Veo 系列**已拆至「Veo 系列」，**HappyHorse 系列**已拆至「HappyHorse 系列」，**PixVerse 系列**已拆至「PixVerse 系列」，**MiniMax Hailuo 系列**已拆至「MiniMax Hailuo 系列」，**Vidu 系列**已拆至「Vidu 系列」，**可灵系列**已拆至「可灵系列」，**豆包 Seedance 系列**已拆至「豆包系列」，**万相系列**已拆至「万相系列」，**HappyWan 系列**已拆至「HappyWan 系列」。本页不再列出这些系列的模型。\n"
   },
   "tags": [
     {
@@ -26,7 +26,7 @@
           "视频（Videos）"
         ],
         "summary": "创建视频生成任务",
-        "description": "提交视频生成任务，支持文生视频、首帧、首尾帧、参考图和参考视频。\n\n素材通过 `metadata.content` 传入。\n\n立即返回任务 ID，生成在后台执行，可通过 GET /v1/video/generations/:task_id 轮询状态和结果。\n\n> **Sora 系列**已拆至侧边栏「视频（Videos）→ Sora 系列」，**Veo 系列**已拆至「Veo 系列」，**HappyHorse 系列**已拆至「HappyHorse 系列」，**PixVerse 系列**已拆至「PixVerse 系列」，**Hailuo 系列**已拆至「Hailuo 系列」，**Vidu 系列**已拆至「Vidu 系列」，**可灵系列**已拆至「可灵系列」，**豆包 Seedance 系列**已拆至「豆包系列」，**万相系列**已拆至「万相系列」。本页不再列出这些系列的模型。\n",
+        "description": "提交视频生成任务，支持文生视频、首帧、首尾帧、参考图和参考视频。\n\n素材通过 `metadata.content` 传入。\n\n立即返回任务 ID，生成在后台执行，可通过 GET /v1/video/generations/:task_id 轮询状态和结果。\n\n> **Sora 系列**已拆至侧边栏「视频（Videos）→ Sora 系列」，**Veo 系列**已拆至「Veo 系列」，**HappyHorse 系列**已拆至「HappyHorse 系列」，**PixVerse 系列**已拆至「PixVerse 系列」，**MiniMax Hailuo 系列**已拆至「MiniMax Hailuo 系列」，**Vidu 系列**已拆至「Vidu 系列」，**可灵系列**已拆至「可灵系列」，**豆包 Seedance 系列**已拆至「豆包系列」，**万相系列**已拆至「万相系列」，**HappyWan 系列**已拆至「HappyWan 系列」。本页不再列出这些系列的模型。\n",
         "operationId": "createvideogeneration",
         "parameters": [],
         "requestBody": {
@@ -42,7 +42,7 @@
                 "properties": {
                   "model": {
                     "type": "string",
-                    "description": "模型 ID。\n\n| 模型 | 说明 |\n|---|---|\n| Hunyuan 1.5 | 不传 Duration / Resolution / AspectRatio |\n| Mingmou 1.0 | 不传 Duration / Resolution / AspectRatio |\n\n> Sora 见「Sora 系列」文档，Veo 见「Veo 系列」文档，HappyHorse 见「HappyHorse 系列」文档，PixVerse 见「PixVerse 系列」文档，Hailuo 见「Hailuo 系列」文档，Vidu 见「Vidu 系列」文档，可灵见「可灵系列」文档，豆包 Seedance 见「豆包系列」文档，万相见「万相系列」文档。请求体中的 `model` 取值见各系列文档。",
+                    "description": "模型 ID。\n\n| 模型 | 说明 |\n|---|---|\n| Hunyuan 1.5 | 不传 Duration / Resolution / AspectRatio |\n| Mingmou 1.0 | 不传 Duration / Resolution / AspectRatio |\n\n> Sora 见「Sora 系列」文档，Veo 见「Veo 系列」文档，HappyHorse 见「HappyHorse 系列」文档，PixVerse 见「PixVerse 系列」文档，Hailuo 见「MiniMax Hailuo 系列」文档，Vidu 见「Vidu 系列」文档，可灵见「可灵系列」文档，豆包 Seedance 见「豆包系列」文档，万相见「万相系列」文档，HappyWan 见「HappyWan 系列」文档。请求体中的 `model` 取值见各系列文档。",
                     "examples": [
                       "hunyuan-video-1.5"
                     ]
@@ -57,7 +57,7 @@
                   },
                   "duration": {
                     "type": "number",
-                    "description": "视频时长（秒）。各模型对时长的支持方式不同：\n\n| 模型 | 合法值 | 默认值 | 实现行为 |\n|---|---|---|---|\n| Hunyuan | 不支持 | — | **忽略此字段** |\n| Mingmou | 不支持 | — | **忽略此字段** |\n\n> Sora 时长见「Sora 系列」文档，Veo 时长见「Veo 系列」文档，HappyHorse 时长见「HappyHorse 系列」文档，PixVerse 时长见「PixVerse 系列」文档，Hailuo 时长见「Hailuo 系列」文档，Vidu 时长见「Vidu 系列」文档，可灵时长见「可灵系列」文档，豆包 Seedance 时长见「豆包系列」文档，万相时长见「万相系列」文档。",
+                    "description": "视频时长（秒）。各模型对时长的支持方式不同：\n\n| 模型 | 合法值 | 默认值 | 实现行为 |\n|---|---|---|---|\n| Hunyuan | 不支持 | — | **忽略此字段** |\n| Mingmou | 不支持 | — | **忽略此字段** |\n\n> Sora 时长见「Sora 系列」文档，Veo 时长见「Veo 系列」文档，HappyHorse 时长见「HappyHorse 系列」文档，PixVerse 时长见「PixVerse 系列」文档，Hailuo 时长见「MiniMax Hailuo 系列」文档，Vidu 时长见「Vidu 系列」文档，可灵时长见「可灵系列」文档，豆包 Seedance 时长见「豆包系列」文档，万相时长见「万相系列」文档，HappyWan 时长见「HappyWan 系列」文档。",
                     "examples": [
                       5,
                       8,
@@ -66,11 +66,11 @@
                   },
                   "resolution": {
                     "type": "string",
-                    "description": "分辨率。Hunyuan、Mingmou 不支持，传入后忽略。\n\n> Sora 的分辨率见「Sora 系列」文档，Veo 见「Veo 系列」文档，HappyHorse 见「HappyHorse 系列」文档，PixVerse 见「PixVerse 系列」文档，Hailuo 见「Hailuo 系列」文档，Vidu 见「Vidu 系列」文档，可灵见「可灵系列」文档，豆包 Seedance 见「豆包系列」文档，万相见「万相系列」文档。"
+                    "description": "分辨率。Hunyuan、Mingmou 不支持，传入后忽略。\n\n> Sora 的分辨率见「Sora 系列」文档，Veo 见「Veo 系列」文档，HappyHorse 见「HappyHorse 系列」文档，PixVerse 见「PixVerse 系列」文档，Hailuo 见「MiniMax Hailuo 系列」文档，Vidu 见「Vidu 系列」文档，可灵见「可灵系列」文档，豆包 Seedance 见「豆包系列」文档，万相见「万相系列」文档，HappyWan 见「HappyWan 系列」文档。"
                   },
                   "ratio": {
                     "type": "string",
-                    "description": "宽高比。Hunyuan、Mingmou 不支持，传入后忽略。\n\n> Sora 的宽高比见「Sora 系列」文档，Veo 见「Veo 系列」文档，HappyHorse 见「HappyHorse 系列」文档，PixVerse 见「PixVerse 系列」文档，Hailuo 见「Hailuo 系列」文档，Vidu 见「Vidu 系列」文档，可灵见「可灵系列」文档，豆包 Seedance 见「豆包系列」文档，万相见「万相系列」文档。"
+                    "description": "宽高比。Hunyuan、Mingmou 不支持，传入后忽略。\n\n> Sora 的宽高比见「Sora 系列」文档，Veo 见「Veo 系列」文档，HappyHorse 见「HappyHorse 系列」文档，PixVerse 见「PixVerse 系列」文档，Hailuo 见「MiniMax Hailuo 系列」文档，Vidu 见「Vidu 系列」文档，可灵见「可灵系列」文档，豆包 Seedance 见「豆包系列」文档，万相见「万相系列」文档，HappyWan 见「HappyWan 系列」文档。"
                   },
                   "seed": {
                     "type": "integer",
@@ -101,7 +101,7 @@
                       },
                       "content": {
                         "type": "array",
-                        "description": "素材列表。`type` 为 `image_url` / `video_url` / `audio_url`，`role` 为 `first_frame`、`last_frame`、`reference_image`、`reference_video`、`reference_audio`。不写 `role` 的图片按参考图处理。`reference_type` 与 `name` 写在对应项上。\n\n| 模型 | 首帧 | 尾帧 | 参考图 | 参考视频 |\n|---|:---:|:---:|:---:|:---:|\n| Hunyuan | ✅ | ❌ | ✅ | ❌ |\n| Mingmou | 文档未明确 | ❌ | 文档未明确 | ❌ |\n\n> Sora 见「Sora 系列」文档，Veo 见「Veo 系列」文档，HappyHorse 见「HappyHorse 系列」文档，PixVerse 见「PixVerse 系列」文档，Hailuo 见「Hailuo 系列」文档，Vidu 见「Vidu 系列」文档，可灵见「可灵系列」文档，豆包 Seedance 见「豆包系列」文档，万相见「万相系列」文档。\n",
+                        "description": "素材列表。`type` 为 `image_url` / `video_url` / `audio_url`，`role` 为 `first_frame`、`last_frame`、`reference_image`、`reference_video`、`reference_audio`。不写 `role` 的图片按参考图处理。`reference_type` 与 `name` 写在对应项上。\n\n| 模型 | 首帧 | 尾帧 | 参考图 | 参考视频 |\n|---|:---:|:---:|:---:|:---:|\n| Hunyuan | ✅ | ❌ | ✅ | ❌ |\n| Mingmou | 文档未明确 | ❌ | 文档未明确 | ❌ |\n\n> Sora 见「Sora 系列」文档，Veo 见「Veo 系列」文档，HappyHorse 见「HappyHorse 系列」文档，PixVerse 见「PixVerse 系列」文档，Hailuo 见「MiniMax Hailuo 系列」文档，Vidu 见「Vidu 系列」文档，可灵见「可灵系列」文档，豆包 Seedance 见「豆包系列」文档，万相见「万相系列」文档，HappyWan 见「HappyWan 系列」文档。\n",
                         "items": {
                           "type": "object",
                           "properties": {
