@@ -42,7 +42,7 @@
                 "properties": {
                   "model": {
                     "type": "string",
-                    "description": "模型 ID。\n\n| model | 说明 |\n|---|---|\n| `kling-video-1.6` | 文生、首帧、参考图、参考视频 |\n| `kling-video-2.0` | 文生、首帧、参考图、参考视频 |\n| `kling-video-2.1` | 同上，另支持首尾帧，须 `1080P` |\n| `kling-video-2.5` | 文生、首帧、参考图、参考视频 |\n| `kling-video-2.6` | 文生、首帧、参考图、参考视频 |\n| `kling-video-o1` | 文生、首帧、参考图、参考视频 |\n| `kling-video-3.0` | 文生、首帧、参考图、参考视频；支持动作控制、数字人、对口型 |\n| `kling-video-3.0-omni` | 文生、首帧、参考图、参考视频 |\n",
+                    "description": "模型 ID。\n\n| model | 说明 |\n|---|---|\n| `kling-video-1.6` | 文生、首帧、参考图、参考视频 |\n| `kling-video-2.0` | 文生、首帧、参考图、参考视频 |\n| `kling-video-2.1` | 同上，另支持首尾帧，须 `1080P` |\n| `kling-video-2.5` | 文生、首帧、参考图、参考视频 |\n| `kling-video-2.6` | 文生、首帧、参考图、参考视频 |\n| `kling-video-o1` | 文生、首帧、参考图、参考视频 |\n| `kling-video-3.0` | 文生、首帧、参考图、参考视频；支持动作控制、数字人、对口型 |\n| `kling-video-3.0-omni` | 文生、首帧、参考图、参考视频 |\n| `kling-video-3.0-turbo` | 文生、首帧、参考图、参考视频；不支持 4K |\n",
                     "examples": [
                       "kling-video-1.6",
                       "kling-video-2.0",
@@ -51,7 +51,8 @@
                       "kling-video-2.6",
                       "kling-video-o1",
                       "kling-video-3.0",
-                      "kling-video-3.0-omni"
+                      "kling-video-3.0-omni",
+                      "kling-video-3.0-turbo"
                     ]
                   },
                   "prompt": {
