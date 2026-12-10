@@ -1,4 +1,18 @@
 {
   "title": "图像（Images）",
-  "pages": ["async-tasks", "openai-series", "gemini-series", "kling-series", "qwen-series", "hunyuan-series", "flux-series", "mai-series", "muse-series", "vidu-series", "doubao-series"]
+  "pages": [
+    "post-v1-image-tasks-submit",
+    "get-v1-image-tasks-task-id",
+    "get-v1-requests-request-id",
+    "doubao-series",
+    "openai-series",
+    "gemini-series",
+    "kling-series",
+    "qwen-series",
+    "hunyuan-series",
+    "flux-series",
+    "mai-series",
+    "muse-series",
+    "vidu-series"
+  ]
 }

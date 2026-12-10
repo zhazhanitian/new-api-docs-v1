@@ -3,7 +3,7 @@
   "info": {
     "title": "查询生图请求扣费",
     "version": "1.0.0",
-    "description": "通过 `request_id` 查询一次生图请求的扣费金额和用量。\n\n同步接口 `POST /v1/images/generations` 和异步接口 `POST /v2/image-tasks` 都可以查。`request_id` 取对应响应头 `X-Oneapi-Request-Id`。\n\n异步任务完成后如果按实际用量做了差额结算，或失败后退款，本接口返回的仍是提交时写入的那笔金额。任务最终扣费以查询异步图像生成任务返回的 `amount` 为准。\n"
+    "description": "通过 `request_id` 查询一次生图请求的扣费金额和用量。\n\n同步接口 `POST /v1/images/generations` 和异步接口 `POST /v2/image-tasks` 都可以查。`request_id` 取对应响应头 `X-Oneapi-Request-Id`。\n\n异步任务完成后如果按实际用量做了差额结算，或失败后退款，本接口返回的仍是提交时写入的那笔金额。任务最终扣费以获取图像生成任务状态返回的 `amount` 为准。\n"
   },
   "tags": [
     {
@@ -26,7 +26,7 @@
           "图像（Images）/异步图像任务"
         ],
         "summary": "查询生图请求扣费",
-        "description": "通过 `request_id` 查询一次生图请求的扣费金额和 Token 用量。\n\n**`request_id` 来源**：调用 `POST /v1/images/generations` 或 `POST /v2/image-tasks` 后，从响应头 `X-Oneapi-Request-Id` 获取。\n\n> 账单记录在请求完成后异步落库，建议延迟 1–2 秒再查询，避免记录尚未写入。\n\n> 异步任务的差额结算和失败退款不会回写这条记录。任务最终扣费以查询异步图像生成任务返回的 `amount` 为准。\n",
+        "description": "通过 `request_id` 查询一次生图请求的扣费金额和 Token 用量。\n\n**`request_id` 来源**：调用 `POST /v1/images/generations` 或 `POST /v2/image-tasks` 后，从响应头 `X-Oneapi-Request-Id` 获取。\n\n> 账单记录在请求完成后异步落库，建议延迟 1–2 秒再查询，避免记录尚未写入。\n\n> 异步任务的差额结算和失败退款不会回写这条记录。任务最终扣费以获取图像生成任务状态返回的 `amount` 为准。\n",
         "operationId": "getRequestBilling",
         "parameters": [
           {

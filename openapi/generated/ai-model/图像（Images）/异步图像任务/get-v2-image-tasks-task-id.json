@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "查询异步图像生成任务",
+    "title": "获取图像生成任务状态",
     "version": "2.0.0",
     "description": "通过任务 ID 查询图像生成任务的当前状态和结果。\n\n建议轮询间隔：3–5 秒。任务通常在 10–90 秒内完成。\n"
   },
@@ -25,7 +25,7 @@
         "tags": [
           "图像（Images）/异步图像任务"
         ],
-        "summary": "查询异步图像生成任务",
+        "summary": "获取图像生成任务状态",
         "description": "通过任务 ID 查询图像生成任务的当前状态和结果。\n\n建议轮询间隔：3–5 秒。任务通常在 10–90 秒内完成。\n",
         "operationId": "getImageTaskV2",
         "parameters": [
