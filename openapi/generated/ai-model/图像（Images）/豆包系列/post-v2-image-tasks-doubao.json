@@ -1,0 +1,250 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "豆包图像生成",
+    "version": "2.0.0",
+    "description": "提交图像生成任务，立即返回任务 ID，生成在后台执行，可通过 GET /v2/image-tasks/:task_id 轮询状态和结果。\n"
+  },
+  "tags": [
+    {
+      "name": "图像（Images）/豆包系列"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "使用 Bearer Token 认证。\n格式: `Authorization: Bearer sk-xxxxxx`\n"
+      }
+    }
+  },
+  "paths": {
+    "/v2/image-tasks": {
+      "post": {
+        "tags": [
+          "图像（Images）/豆包系列"
+        ],
+        "summary": "豆包图像生成",
+        "description": "提交图像生成任务，立即返回任务 ID，生成在后台执行，可通过 GET /v2/image-tasks/:task_id 轮询状态和结果。\n",
+        "operationId": "submitDoubaoImageTaskV2",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "图像生成任务请求，格式与 `/v1/images/generations` 保持一致",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "模型名称。\n\n| 模型 ID | 说明 |\n|---|---|\n| `doubao-seedream-5.0-pro` | Seedream 5.0 Pro，`resolution` 为 `1K` / `1.5K` / `2K`，不传默认 `2K`。参考图最多 10 张 |\n| `doubao-seedream-5.0-lite` | Seedream 5.0 Lite，`resolution` 为 `2K` / `3K` / `4K`，不传默认 `2K`。参考图最多 14 张 |\n| `doubao-seedream-5.0-flash` | Seedream 5.0 Flash，`resolution` 为 `1K` / `1.5K` / `2K`，不传默认 `2K`。参考图最多 10 张 |\n| `doubao-seedream-5-0-260128` | Seedream 5.0 Lite，`resolution` 为 `2K` / `3K` / `4K` |\n| `doubao-seedream-4-5-251128` | Seedream 4.5，`resolution` 为 `2K` / `4K` |\n",
+                    "examples": [
+                      "doubao-seedream-5.0-pro",
+                      "doubao-seedream-5.0-lite",
+                      "doubao-seedream-5.0-flash",
+                      "doubao-seedream-5-0-260128",
+                      "doubao-seedream-4-5-251128"
+                    ]
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "description": "图像描述提示词。豆包 Seedream 系列建议不超过 300 汉字或 600 英文单词。",
+                    "examples": [
+                      "一只橙色的猫坐在窗台上，背景是城市夜景"
+                    ]
+                  },
+                  "image": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ],
+                    "description": "图生图 / 多图融合的输入图片，支持图片 URL 或 Base64 编码字符串。单张传字符串，多张传字符串数组（最多 14 张，视模型而定）。\n\n**豆包 Seedream 系列图片输入限制：**\n- 支持格式：jpeg、png、webp、bmp、tiff、gif、heic、heif\n- 宽高比（宽/高）范围：[1/16, 16]\n- 宽高长度（px）> 14\n- 大小：不超过 30MB\n- 总像素：不超过 36000000px（6000x6000）\n- `doubao-seedream-5.0-pro`、`doubao-seedream-5.0-flash` 最多 10 张；`doubao-seedream-5.0-lite`、`doubao-seedream-5-0-260128`、`doubao-seedream-4-5-251128` 最多 14 张。\n"
+                  },
+                  "n": {
+                    "type": "integer",
+                    "description": "生成图像数量。默认 1。\n\n**豆包 Seedream 系列**：`n` 映射为组图生成的 `max_images`（最多允许生成的张数上限），模型以 `auto` 模式根据 prompt 自主推理实际生成张数，最终张数 ≤ `n`。如需精确控制张数，建议在 prompt 中明确描述（如「生成 4 张不同风格的图片」）。支持范围 1-15。\n",
+                    "examples": [
+                      1
+                    ]
+                  },
+                  "resolution": {
+                    "type": "string",
+                    "description": "分辨率档位。与像素 `size` 同时出现时返回 400。\n\n| 模型 | 取值 | 说明 |\n|---|---|---|\n| `doubao-seedream-5.0-pro`、`doubao-seedream-5.0-flash` | `1K` / `1.5K` / `2K` | 不传默认 `2K` |\n| `doubao-seedream-5.0-lite`、`doubao-seedream-5-0-260128` | `2K` / `3K` / `4K` | 不传默认 `2K` |\n| `doubao-seedream-4-5-251128` | `2K` / `4K` | 不传默认 `2K` |\n",
+                    "examples": [
+                      "2K"
+                    ]
+                  },
+                  "ratio": {
+                    "type": "string",
+                    "description": "宽高比。与 `size` 同时出现时返回 400。\n\n| 模型 | 取值 | 说明 |\n|---|---|---|\n| Seedream 4.5、5.0 Lite、5.0 Pro、5.0 Flash | `1:1` / `4:3` / `3:4` / `16:9` / `9:16` / `3:2` / `2:3` / `21:9` | 不传默认 `1:1` |\n",
+                    "examples": [
+                      "16:9"
+                    ]
+                  },
+                  "size": {
+                    "type": "string",
+                    "description": "只写宽x高，例如 `1536x1024`。不能再写 `16:9`、`1K`、`2K`。与 `ratio` 同时出现时返回 400。与 `resolution` 同时出现也返回 400。\n\n| 模型 | 是否支持 | 规则 |\n|---|---|---|\n| Seedream 4.5、5.0 Lite、5.0 Pro、5.0 Flash | 支持 | 宽高比 1/16–16。也可以直接传宽x高。建议优先用 `resolution` 和 `ratio` |\n",
+                    "examples": [
+                      "2048x2048"
+                    ]
+                  },
+                  "response_format": {
+                    "type": "string",
+                    "description": "结果返回格式。`url`（默认，返回图片下载链接，24小时有效）或 `b64_json`（返回 Base64 编码字符串）。查询接口返回的 `images[]` 中对应字段会按此格式填充。",
+                    "examples": [
+                      "url"
+                    ]
+                  },
+                  "output_format": {
+                    "type": "string",
+                    "description": "输出图像文件格式。不传时跟随模型默认值。\n\n**豆包 Seedream 5.0**：支持 `jpeg` / `png` / `webp`，包括 `doubao-seedream-5.0-pro`、`doubao-seedream-5.0-lite`、`doubao-seedream-5.0-flash`、`doubao-seedream-5-0-260128`。4.5 不支持。\n",
+                    "examples": [
+                      "jpeg"
+                    ]
+                  },
+                  "watermark": {
+                    "type": "boolean",
+                    "description": "是否在生成的图片上添加水印。豆包 Seedream 系列支持，默认 `true`。"
+                  },
+                  "extra_fields": {
+                    "type": "object",
+                    "description": "模型扩展参数。下表没写的字段会被忽略。写了取值的字段，传表外的值会返回 400。\n\n| 参数 | 类型 | 取值 | 支持模型 | 说明 |\n|---|---|---|---|---|\n| `guidance_scale` | number | 推荐 `1`–`5` | Seedream 4.5、5.0 Lite、5.0 Pro、5.0 Flash | 提示词贴合强度。数值越大，画面越跟着 prompt 走 |\n",
+                    "properties": {
+                      "guidance_scale": {
+                        "type": "number",
+                        "description": "引导强度，控制生成图与提示词的贴合程度。豆包 Seedream 系列支持，推荐取值范围 1-5。"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "model",
+                  "prompt"
+                ],
+                "x-apifox-orders": [
+                  "model",
+                  "prompt",
+                  "image",
+                  "n",
+                  "resolution",
+                  "ratio",
+                  "size",
+                  "response_format",
+                  "output_format",
+                  "watermark",
+                  "extra_fields"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "任务提交成功，返回任务信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "响应码，成功时为 `success`",
+                      "examples": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "任务信息",
+                      "properties": {
+                        "task_id": {
+                          "type": "string",
+                          "description": "任务 ID，用于后续查询状态",
+                          "examples": [
+                            "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "NOT_START",
+                            "QUEUED"
+                          ],
+                          "description": "任务初始状态。不同渠道表现不同：\n- `QUEUED` — 豆包 Seedream 系列，已进入本地队列（goroutine 后台处理）\n- `NOT_START` — 原生异步渠道，已提交至上游，等待系统轮询\n\n请使用 `GET /v2/image-tasks/{task_id}` 轮询最终状态。",
+                          "examples": [
+                            "QUEUED"
+                          ]
+                        },
+                        "progress": {
+                          "type": "string",
+                          "description": "处理进度",
+                          "examples": [
+                            "0%"
+                          ]
+                        },
+                        "model": {
+                          "type": "string",
+                          "description": "使用的模型名称"
+                        },
+                        "images": {
+                          "type": "array",
+                          "description": "生成图片列表，提交时为空数组，完成后通过查询接口获取",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "url": {
+                                "type": "string",
+                                "description": "图片 URL（response_format=url 时有值）"
+                              },
+                              "b64_json": {
+                                "type": "string",
+                                "description": "Base64 编码图片数据（response_format=b64_json 时有值）"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "required": [
+                        "task_id",
+                        "status"
+                      ],
+                      "x-apifox-orders": [
+                        "task_id",
+                        "status",
+                        "progress",
+                        "model",
+                        "images"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "data"
+                  ],
+                  "x-apifox-orders": [
+                    "code",
+                    "data"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

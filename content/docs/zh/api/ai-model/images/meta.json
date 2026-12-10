@@ -1,4 +1,4 @@
 {
   "title": "图像（Images）",
-  "pages": ["async-tasks"]
+  "pages": ["async-tasks", "openai-series", "gemini-series", "kling-series", "qwen-series", "hunyuan-series", "flux-series", "mai-series", "muse-series", "vidu-series", "doubao-series"]
 }
