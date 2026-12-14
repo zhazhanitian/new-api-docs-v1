@@ -3,11 +3,11 @@
   "info": {
     "title": "Hailuo 视频生成",
     "version": "2.0.0",
-    "description": "提交 Hailuo 视频生成任务。请求地址与统一视频接口相同：`POST /v1/video/generations`。\n\n立即返回任务 ID，可通过 `GET /v1/video/generations/{task_id}` 查询。\n\n时长、分辨率、宽高比按调用方传入的值转给上游。上游不接受时，错误原样返回。\n\n**02、2.3、2.3-fast：**\n- 文生、首帧。首帧必须写 `role=first_frame`。\n- 时长 `6` 或 `10`，不传时上游默认 `6`。\n- 分辨率 `768P`、`1080P`，不传时上游默认 `768P`。\n- 不传宽高比。\n\n**H3：**\n- 文生、参考生、首尾帧。尾帧须与首帧一起传。\n- 时长为 `4`–`15` 的整数。\n- 分辨率写 `resolution`：`768P`、`1080P`、`2K`、`4K`。\n- 宽高比写 `ratio`：`21:9`、`16:9`、`4:3`、`1:1`、`3:4`、`9:16`。首尾帧不传 `ratio`，比例跟随图片。\n"
+    "description": "提交 Hailuo 视频生成任务。请求地址与统一视频接口相同：`POST /v1/video/generations`。\n\n立即返回任务 ID，可通过 `GET /v1/video/generations/{task_id}` 查询。\n\n时长、分辨率、宽高比按调用方传入的值转给上游。上游不接受时，错误原样返回。\n\n**02、2.3、2.3-fast：**\n- 文生、首帧。首帧必须写 `role=first_frame`。\n- 时长 `6` 或 `10`，不传时上游默认 `6`。\n- 分辨率 `768P`、`1080P`，不传时上游默认 `768P`。\n- 不传宽高比。\n\n**H3：**\n- 文生、参考生、首尾帧。尾帧须与首帧一起传。\n- 时长为 `4`–`15` 的整数。\n- 分辨率写 `resolution`：`768P`、`2K`。历史请求里的 `1080P` 按 `768P` 处理，`4K` 按 `2K` 处理。\n- 宽高比写 `ratio`：`21:9`、`16:9`、`4:3`、`1:1`、`3:4`、`9:16`。首尾帧不传 `ratio`，比例跟随图片。\n"
   },
   "tags": [
     {
-      "name": "视频（Videos）/Hailuo 系列"
+      "name": "视频（Videos）/MiniMax Hailuo 系列"
     }
   ],
   "components": {
@@ -23,7 +23,7 @@
     "/v1/video/generations": {
       "post": {
         "tags": [
-          "视频（Videos）/Hailuo 系列"
+          "视频（Videos）/MiniMax Hailuo 系列"
         ],
         "summary": "Hailuo 视频生成",
         "description": "提交 Hailuo 视频生成任务。02、2.3、2.3-fast 为文生和首帧。H3 另支持参考生和首尾帧。非法参数由上游拒绝。",
@@ -42,7 +42,7 @@
                 "properties": {
                   "model": {
                     "type": "string",
-                    "description": "模型 ID。\n\n| 模型 | 说明 |\n|---|---|\n| Hailuo 02 | 文生、首帧。时长 `6` / `10`，分辨率 `768P` / `1080P` |\n| Hailuo 2.3 | 同 02 |\n| Hailuo 2.3 Fast | 同 02 |\n| Hailuo H3 | 文生、参考生、首尾帧。时长 `4`–`15` 秒。分辨率写 `resolution`，宽高比写 `ratio` |\n",
+                    "description": "模型 ID。\n\n| 模型 | 说明 |\n|---|---|\n| Hailuo 02 | 文生、首帧。时长 `6` / `10`，分辨率 `768P` / `1080P` |\n| Hailuo 2.3 | 同 02 |\n| Hailuo 2.3 Fast | 同 02 |\n| Hailuo H3 | 文生、参考生、首尾帧。时长 `4`–`15` 秒。分辨率 `768P` / `2K`，宽高比 `21:9` / `16:9` / `4:3` / `1:1` / `3:4` / `9:16`。首尾帧不传宽高比。历史请求里的 `1080P` 按 `768P` 处理，`4K` 按 `2K` 处理 |\n",
                     "examples": [
                       "hailuo-video-02",
                       "hailuo-video-h3"
@@ -67,7 +67,7 @@
                   },
                   "resolution": {
                     "type": "string",
-                    "description": "分辨率。02、2.3、2.3-fast 为 `768P`、`1080P`，不传时上游默认 `768P`。H3 还可传 `2K`、`4K`。",
+                    "description": "分辨率。02、2.3、2.3-fast 为 `768P`、`1080P`，不传时上游默认 `768P`。H3 为 `768P`、`2K`，不传时按 `768P`。H3 的历史值 `1080P` 按 `768P` 处理，`4K` 按 `2K` 处理。",
                     "examples": [
                       "768P",
                       "1080P",
@@ -91,23 +91,12 @@
                   },
                   "metadata": {
                     "type": "object",
-                    "description": "扩展参数。02、2.3、2.3-fast 只使用首帧。H3 尾帧须与首帧一起传。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `content` | array | 素材列表。见下方元素字段 |\n| `negative_prompt` | string | 反向提示词 |\n| `enhance_prompt` | string | 自动优化提示词，`Enabled` / `Disabled` |\n| `enhance_switch` | string | 视频超分增强，`Enabled` / `Disabled` |\n\n### `content` 元素结构\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `type` | string | `image_url` |\n| `role` | string | 见下表 |\n| `image_url.url` | string | 图片地址 |\n\n**`role` 取值：**\n\n| role | 适用 type | 说明 |\n|---|---|---|\n| `first_frame` | image_url | 首帧。必须显式填写，省略时按参考图提交 |\n| `last_frame` | image_url | 尾帧。仅 H3，须与首帧一起传 |\n| `reference_image` | image_url | 参考图。仅 H3 |\n",
+                    "description": "扩展参数。02、2.3、2.3-fast 只使用首帧。H3 尾帧须与首帧一起传。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `content` | array | 素材列表。见下方元素字段 |\n| `negative_prompt` | string | 反向提示词 |\n| `prompt_extend` | boolean | 是否开启提示词智能改写，`true` 开启，`false` 关闭 |\n| `enhance_switch` | string | 视频超分增强，`Enabled` / `Disabled` |\n\n### `content` 元素结构\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `type` | string | `image_url` |\n| `role` | string | 见下表 |\n| `image_url.url` | string | 图片地址 |\n\n**`role` 取值：**\n\n| role | 适用 type | 说明 |\n|---|---|---|\n| `first_frame` | image_url | 首帧。必须显式填写，省略时按参考图提交 |\n| `last_frame` | image_url | 尾帧。仅 H3，须与首帧一起传 |\n| `reference_image` | image_url | 参考图。仅 H3 |\n",
                     "additionalProperties": true,
                     "properties": {
                       "negative_prompt": {
                         "type": "string",
                         "description": "反向提示词，描述不希望在视频中出现的元素。"
-                      },
-                      "enhance_prompt": {
-                        "type": "string",
-                        "enum": [
-                          "Enabled",
-                          "Disabled"
-                        ],
-                        "description": "自动优化提示词，取值 `\"Enabled\"` / `\"Disabled\"`。",
-                        "examples": [
-                          "Enabled"
-                        ]
                       },
                       "enhance_switch": {
                         "type": "string",
@@ -183,12 +172,19 @@
                             }
                           }
                         }
+                      },
+                      "prompt_extend": {
+                        "type": "boolean",
+                        "description": "是否开启提示词智能改写。`true` 开启，`false` 关闭。",
+                        "examples": [
+                          true
+                        ]
                       }
                     },
                     "x-apifox-orders": [
                       "content",
                       "negative_prompt",
-                      "enhance_prompt",
+                      "prompt_extend",
                       "enhance_switch"
                     ]
                   }

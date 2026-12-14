@@ -92,23 +92,12 @@
                   },
                   "metadata": {
                     "type": "object",
-                    "description": "扩展参数。不支持尾帧和参考视频。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `content` | array | 素材列表。见下方元素字段 |\n| `negative_prompt` | string | 反向提示词 |\n| `audio_generation` | string | 是否生成 AI 音频，`Enabled` / `Disabled`。有值即转发 |\n\n### `content` 元素结构\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `type` | string | `image_url` |\n| `role` | string | 见下表 |\n| `image_url.url` | string | 图片地址 |\n| `reference_type` | string | `pixverse-video-c1` 使用。`subject` 主体，`background` 背景 |\n| `name` | string | `pixverse-video-c1` 使用。提示词里用 `@名字` 引用 |\n\n**`role` 取值：**\n\n| role | 适用 type | 说明 |\n|---|---|---|\n| `first_frame` | image_url | 首帧。必须显式填写，省略时按参考图提交 |\n| `reference_image` | image_url | 参考图 |\n",
+                    "description": "扩展参数。不支持尾帧和参考视频。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `content` | array | 素材列表。见下方元素字段 |\n| `negative_prompt` | string | 反向提示词 |\n| `generate_audio` | boolean | 是否生成音轨，`true` 开启，`false` 关闭。不传则用该模型的默认值 |\n\n### `content` 元素结构\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `type` | string | `image_url` |\n| `role` | string | 见下表 |\n| `image_url.url` | string | 图片地址 |\n| `reference_type` | string | `pixverse-video-c1` 使用。`subject` 主体，`background` 背景 |\n| `name` | string | `pixverse-video-c1` 使用。提示词里用 `@名字` 引用 |\n\n**`role` 取值：**\n\n| role | 适用 type | 说明 |\n|---|---|---|\n| `first_frame` | image_url | 首帧。必须显式填写，省略时按参考图提交 |\n| `reference_image` | image_url | 参考图 |\n",
                     "additionalProperties": true,
                     "properties": {
                       "negative_prompt": {
                         "type": "string",
                         "description": "反向提示词，描述不希望在视频中出现的元素。"
-                      },
-                      "audio_generation": {
-                        "type": "string",
-                        "enum": [
-                          "Enabled",
-                          "Disabled"
-                        ],
-                        "description": "是否开启 AI 音频生成，取值 `\"Enabled\"` / `\"Disabled\"`。有值就原样转发。",
-                        "examples": [
-                          "Enabled"
-                        ]
                       },
                       "content": {
                         "type": "array",
@@ -173,12 +162,19 @@
                             }
                           }
                         }
+                      },
+                      "generate_audio": {
+                        "type": "boolean",
+                        "description": "是否生成音轨。`true` 开启，`false` 关闭。不传则用该模型的默认值。",
+                        "examples": [
+                          true
+                        ]
                       }
                     },
                     "x-apifox-orders": [
                       "content",
                       "negative_prompt",
-                      "audio_generation"
+                      "generate_audio"
                     ]
                   }
                 },
@@ -232,7 +228,6 @@
                     "resolution": "1080p",
                     "duration": 5,
                     "metadata": {
-                      "audio_generation": "Enabled",
                       "content": [
                         {
                           "type": "image_url",
@@ -241,7 +236,8 @@
                             "url": "https://example.com/cat.jpg"
                           }
                         }
-                      ]
+                      ],
+                      "generate_audio": true
                     }
                   }
                 }

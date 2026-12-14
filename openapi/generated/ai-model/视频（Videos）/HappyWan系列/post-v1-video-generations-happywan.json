@@ -1,0 +1,217 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "HappyWan 视频生成",
+    "version": "1.0.0",
+    "description": "提交 HappyWan 视频生成任务。请求地址与统一视频接口相同：`POST /v1/video/generations`。\n\n立即返回任务 ID，可通过 `GET /v1/video/generations/{task_id}` 查询。\n\n**调用约定：**\n- `happywan` 与 `happywan-prime` 字段相同，只换 `model`。\n- 不传素材时 `prompt` 必填。只传素材时 `prompt` 可以不写。\n- 图片、视频、音频放在 `metadata.content`。首帧必须写 `role=first_frame`，尾帧写 `last_frame`。不写 `role` 的图片按参考图提交。\n- 音轨用 `metadata.generate_audio`。`metadata.omni_reference_task_type` 指定子任务：`auto` 自动判断，`reference` 参考生成，`edit` 编辑已有视频，`extend` 延长已有视频。\n- 尾帧图用 `metadata.return_last_frame`，成片格式用 `metadata.output_format`。\n- 不要传 `asset://`。`seed` 和 `metadata.prompt_extend` 不会转给上游。\n"
+  },
+  "tags": [
+    {
+      "name": "视频（Videos）/HappyWan系列"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "使用 Bearer Token 认证。\n格式: `Authorization: Bearer sk-xxxxxx`\n"
+      }
+    }
+  },
+  "paths": {
+    "/v1/video/generations": {
+      "post": {
+        "tags": [
+          "视频（Videos）/HappyWan系列"
+        ],
+        "summary": "HappyWan 视频生成",
+        "description": "提交 HappyWan 视频生成任务（文生、首帧、首尾帧、参考生视频、编辑、延长）。\n\n`happywan-prime` 是高速版，请求字段与 `happywan` 相同。\n\n首帧、尾帧不能和参考图、参考视频、参考音频同时使用。编辑、延长必须带参考视频，且 `ratio` 为 `adaptive`。编辑时 `duration` 必须为 `-1`。",
+        "operationId": "createHappyWanVideoGeneration",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["model"],
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "模型 ID。`happywan` 为标准版，`happywan-prime` 为高速版，字段相同。",
+                    "examples": ["happywan"]
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "description": "文本提示词。不传素材时必填，最长 20000 字符。"
+                  },
+                  "resolution": {
+                    "type": "string",
+                    "description": "`480p` / `720p` / `1080p`。不传默认 `1080p`。",
+                    "examples": ["1080p"]
+                  },
+                  "ratio": {
+                    "type": "string",
+                    "description": "`adaptive` / `21:9` / `16:9` / `4:3` / `1:1` / `3:4` / `9:16`。不传默认 `adaptive`。编辑、延长只能是 `adaptive`。",
+                    "examples": ["adaptive"]
+                  },
+                  "duration": {
+                    "type": "integer",
+                    "description": "输出时长，`2` 到 `45`，或 `-1` 智能时长。不传时上游按智能时长。编辑必须为 `-1`。",
+                    "examples": [-1]
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "description": "扩展参数。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `generate_audio` | boolean | 是否生成音轨，默认 `true`。有声与无声同价 |\n| `omni_reference_task_type` | string | 子任务类型，默认 `auto`。见下方 |\n| `return_last_frame` | boolean | 是否返回尾帧图，默认 `false` |\n| `output_format` | string | `mp4` / `mov`，默认 `mp4` |\n| `watermark` | boolean | 是否添加水印，默认 `false` |\n| `content` | array | 图片、视频、音频。见下方 |\n\n### `omni_reference_task_type`\n\n| 取值 | 说明 |\n|---|---|\n| `auto` | 按素材和提示词自动判断。文生视频、首帧、尾帧只能传这个值 |\n| `reference` | 用参考图、参考视频、参考音频生成新视频 |\n| `edit` | 编辑已有视频。必须有参考视频，`ratio` 为 `adaptive`，`duration` 为 `-1` |\n| `extend` | 延长已有视频。必须有参考视频，`ratio` 为 `adaptive` |\n\n### `content` 元素\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `type` | string | `image_url` / `video_url` / `audio_url` |\n| `role` | string | 见下表。图片不写时按参考图提交 |\n| `image_url.url` | string | 图片公网地址。不要传 `asset://` |\n| `video_url.url` | string | 视频公网地址。不要传 `asset://` |\n| `audio_url.url` | string | 音频公网地址。不要传 `asset://` |\n\n| role | 适用 type | 说明 |\n|---|---|---|\n| `first_frame` | image_url | 首帧，最多 1 张。必须显式填写 |\n| `last_frame` | image_url | 尾帧，最多 1 张。可与首帧一起传 |\n| `reference_image` | image_url | 参考图，最多 50 张。JPEG/JPG/PNG/BMP/WEBP/HEIC/HEIF/TIFF/GIF，单张不超过 30MB |\n| `reference_video` | video_url | 参考视频，最多 10 段。MP4/MOV，合计不超过 45 秒，单个不超过 200MB |\n| `reference_audio` | audio_url | 参考音频，最多 10 段。WAV/MP3，合计不超过 45 秒，单个不超过 15MB |\n\n首帧、尾帧不能和参考图、参考视频、参考音频同时使用。编辑、延长必须带参考视频。",
+                    "properties": {
+                      "generate_audio": {
+                        "type": "boolean",
+                        "description": "是否生成音轨。默认 `true`。",
+                        "examples": [true]
+                      },
+                      "omni_reference_task_type": {
+                        "type": "string",
+                        "enum": ["auto", "reference", "edit", "extend"],
+                        "description": "子任务类型，默认 `auto`。\n\n- `auto`：按素材和提示词自动判断。文生视频、首帧、尾帧只能传这个值\n- `reference`：用参考图、参考视频、参考音频生成新视频\n- `edit`：编辑已有视频。必须有参考视频，`ratio` 为 `adaptive`，`duration` 为 `-1`\n- `extend`：延长已有视频。必须有参考视频，`ratio` 为 `adaptive`",
+                        "examples": ["auto", "edit"]
+                      },
+                      "return_last_frame": {
+                        "type": "boolean",
+                        "description": "是否返回尾帧图。默认 `false`。"
+                      },
+                      "output_format": {
+                        "type": "string",
+                        "description": "`mp4` 或 `mov`。默认 `mp4`。",
+                        "examples": ["mp4"]
+                      },
+                      "watermark": {
+                        "type": "boolean",
+                        "description": "是否添加水印。默认 `false`。"
+                      },
+                      "content": {
+                        "type": "array",
+                        "description": "图片、视频、音频。首帧写 `first_frame`，尾帧写 `last_frame`，参考素材写对应的 `reference_*`。",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": ["image_url", "video_url", "audio_url"],
+                              "description": "`image_url` / `video_url` / `audio_url`"
+                            },
+                            "role": {
+                              "type": "string",
+                              "enum": ["first_frame", "last_frame", "reference_image", "reference_video", "reference_audio"],
+                              "description": "图片不写时按参考图提交。首帧必须写 `first_frame`。"
+                            },
+                            "image_url": {
+                              "type": "object",
+                              "properties": {
+                                "url": {
+                                  "type": "string",
+                                  "description": "图片公网地址。不要传 `asset://`。"
+                                }
+                              }
+                            },
+                            "video_url": {
+                              "type": "object",
+                              "properties": {
+                                "url": {
+                                  "type": "string",
+                                  "description": "视频公网地址。不要传 `asset://`。"
+                                }
+                              }
+                            },
+                            "audio_url": {
+                              "type": "object",
+                              "properties": {
+                                "url": {
+                                  "type": "string",
+                                  "description": "音频公网地址。不要传 `asset://`。"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "examples": {
+                "happywan-t2v": {
+                  "summary": "文生视频",
+                  "value": {
+                    "model": "happywan",
+                    "prompt": "一只小猫在月光下的屋顶上奔跑",
+                    "resolution": "1080p",
+                    "ratio": "adaptive",
+                    "duration": 5,
+                    "metadata": {
+                      "generate_audio": true,
+                      "omni_reference_task_type": "auto"
+                    }
+                  }
+                },
+                "happywan-extend": {
+                  "summary": "延长视频",
+                  "value": {
+                    "model": "happywan-prime",
+                    "prompt": "将视频向后延长，镜头跟随人物走向窗边",
+                    "resolution": "1080p",
+                    "ratio": "adaptive",
+                    "duration": -1,
+                    "metadata": {
+                      "generate_audio": true,
+                      "omni_reference_task_type": "extend",
+                      "content": [
+                        {
+                          "type": "video_url",
+                          "role": "reference_video",
+                          "video_url": {
+                            "url": "https://example.com/in.mp4"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "任务已创建",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "task_id": {
+                      "type": "string",
+                      "description": "任务 ID，用于 GET /v1/video/generations/{task_id} 查询"
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "任务初始状态",
+                      "examples": ["queued"]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数错误。常见原因：没有 prompt 也没有素材、首帧和参考素材混用、编辑时长不是 -1、传入了 asset://。"
+          }
+        }
+      }
+    }
+  }
+}

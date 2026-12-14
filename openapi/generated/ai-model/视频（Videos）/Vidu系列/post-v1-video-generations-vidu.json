@@ -95,40 +95,18 @@
                   },
                   "metadata": {
                     "type": "object",
-                    "description": "扩展参数。尾帧仅 `vidu-video-q2-pro`、`vidu-video-q2-turbo`。参考视频仅 `vidu-video-q2-pro`。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `content` | array | 素材列表。见下方元素字段 |\n| `negative_prompt` | string | 反向提示词 |\n| `enhance_prompt` | string | 自动优化提示词，`Enabled` / `Disabled` |\n| `scene_type` | string | `template_effect`，特效模板 |\n| `audio_generation` | string | 是否生成 AI 音频，`Enabled` / `Disabled`。有值即转发 |\n| `enhance_switch` | string | 视频超分增强，`Enabled` / `Disabled` |\n| `frame_interpolate` | string | 智能插帧，`Enabled` / `Disabled` |\n\n### `content` 元素结构\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `type` | string | `image_url` / `video_url` |\n| `role` | string | 见下表 |\n| `image_url.url` | string | 图片地址 |\n| `video_url.url` | string | 视频地址 |\n\n**`role` 取值：**\n\n| role | 适用 type | 说明 |\n|---|---|---|\n| `first_frame` | image_url | 首帧。必须显式填写，省略时按参考图提交 |\n| `last_frame` | image_url | 尾帧。仅 `vidu-video-q2-pro`、`vidu-video-q2-turbo`，须与首帧同时传入 |\n| `reference_image` | image_url | 参考图 |\n| `reference_video` | video_url | 参考视频。仅 `vidu-video-q2-pro` |\n",
+                    "description": "扩展参数。尾帧仅 `vidu-video-q2-pro`、`vidu-video-q2-turbo`。参考视频仅 `vidu-video-q2-pro`。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `content` | array | 素材列表。见下方元素字段 |\n| `negative_prompt` | string | 反向提示词 |\n| `prompt_extend` | boolean | 是否开启提示词智能改写，`true` 开启，`false` 关闭 |\n| `scene_type` | string | `template_effect`，特效模板 |\n| `generate_audio` | boolean | 是否生成音轨，`true` 开启，`false` 关闭。不传则用该模型的默认值 |\n| `enhance_switch` | string | 视频超分增强，`Enabled` / `Disabled` |\n| `frame_interpolate` | string | 智能插帧，`Enabled` / `Disabled` |\n\n### `content` 元素结构\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `type` | string | `image_url` / `video_url` |\n| `role` | string | 见下表 |\n| `image_url.url` | string | 图片地址 |\n| `video_url.url` | string | 视频地址 |\n\n**`role` 取值：**\n\n| role | 适用 type | 说明 |\n|---|---|---|\n| `first_frame` | image_url | 首帧。必须显式填写，省略时按参考图提交 |\n| `last_frame` | image_url | 尾帧。仅 `vidu-video-q2-pro`、`vidu-video-q2-turbo`，须与首帧同时传入 |\n| `reference_image` | image_url | 参考图 |\n| `reference_video` | video_url | 参考视频。仅 `vidu-video-q2-pro` |\n",
                     "additionalProperties": true,
                     "properties": {
                       "negative_prompt": {
                         "type": "string",
                         "description": "反向提示词，描述不希望在视频中出现的元素。"
                       },
-                      "enhance_prompt": {
-                        "type": "string",
-                        "enum": [
-                          "Enabled",
-                          "Disabled"
-                        ],
-                        "description": "自动优化提示词，取值 `\"Enabled\"` / `\"Disabled\"`。",
-                        "examples": [
-                          "Enabled"
-                        ]
-                      },
                       "scene_type": {
                         "type": "string",
                         "description": "场景类型。`template_effect` 表示特效模板。",
                         "examples": [
                           "template_effect"
-                        ]
-                      },
-                      "audio_generation": {
-                        "type": "string",
-                        "enum": [
-                          "Enabled",
-                          "Disabled"
-                        ],
-                        "description": "是否开启 AI 音频生成，取值 `\"Enabled\"` / `\"Disabled\"`。有值就原样转发。",
-                        "examples": [
-                          "Enabled"
                         ]
                       },
                       "enhance_switch": {
@@ -216,14 +194,28 @@
                             }
                           }
                         }
+                      },
+                      "prompt_extend": {
+                        "type": "boolean",
+                        "description": "是否开启提示词智能改写。`true` 开启，`false` 关闭。",
+                        "examples": [
+                          true
+                        ]
+                      },
+                      "generate_audio": {
+                        "type": "boolean",
+                        "description": "是否生成音轨。`true` 开启，`false` 关闭。不传则用该模型的默认值。",
+                        "examples": [
+                          true
+                        ]
                       }
                     },
                     "x-apifox-orders": [
                       "content",
                       "negative_prompt",
-                      "enhance_prompt",
+                      "prompt_extend",
                       "scene_type",
-                      "audio_generation",
+                      "generate_audio",
                       "enhance_switch",
                       "frame_interpolate"
                     ]

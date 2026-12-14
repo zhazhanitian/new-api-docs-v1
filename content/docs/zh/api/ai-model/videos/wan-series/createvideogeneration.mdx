@@ -1,0 +1,26 @@
+---
+title: 万相视频生成
+full: true
+_openapi:
+  method: POST
+  toc: []
+  structuredData:
+    headings: []
+    contents:
+      - content: |
+          提交万相 3.0 视频生成任务。
+
+          请求地址与统一视频接口相同，参数以本页为准。
+---
+
+提交万相 3.0 视频生成任务（文生、首帧、首尾帧、参考生视频）。
+
+请求地址仍为 `POST /v1/video/generations`，完成后用 `GET /v1/video/generations/{task_id}` 查询。
+
+`wan3.0-video` 和 `wan3.0-video-prime` 字段相同，高速版只换模型名。不传素材时 `prompt` 必填。
+
+图片、视频、音频放在 `metadata.content`。首帧写 `role=first_frame`，尾帧写 `last_frame`。文件和网页放在 `metadata.media`。首帧、尾帧不能和参考素材、文件、网页一起传。不要传 `asset://`。
+
+各字段说明见下方接口文档。
+
+<APIPage document={"openapi/generated/ai-model/视频（Videos）/万相系列/post-v1-video-generations-wan.json"} operations={[{"path":"/v1/video/generations","method":"post"}]} />

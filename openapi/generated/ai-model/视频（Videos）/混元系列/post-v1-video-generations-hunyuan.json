@@ -63,7 +63,7 @@
                   },
                   "metadata": {
                     "type": "object",
-                    "description": "扩展参数。不支持尾帧和参考视频。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `content` | array | 素材列表。见下方元素字段 |\n| `negative_prompt` | string | 反向提示词 |\n| `enhance_prompt` | string | 自动优化提示词，`Enabled` / `Disabled` |\n| `enhance_switch` | string | 视频超分增强，`Enabled` / `Disabled` |\n\n### `content` 元素结构\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `type` | string | `image_url` |\n| `role` | string | 见下表 |\n| `image_url.url` | string | 图片地址 |\n\n**`role` 取值：**\n\n| role | 适用 type | 说明 |\n|---|---|---|\n| `first_frame` | image_url | 首帧。必须显式填写，省略时按参考图提交 |\n| `reference_image` | image_url | 参考图 |\n",
+                    "description": "扩展参数。不支持尾帧和参考视频。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `content` | array | 素材列表。见下方元素字段 |\n| `negative_prompt` | string | 反向提示词 |\n| `prompt_extend` | boolean | 是否开启提示词智能改写，`true` 开启，`false` 关闭 |\n| `enhance_switch` | string | 视频超分增强，`Enabled` / `Disabled` |\n\n### `content` 元素结构\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `type` | string | `image_url` |\n| `role` | string | 见下表 |\n| `image_url.url` | string | 图片地址 |\n\n**`role` 取值：**\n\n| role | 适用 type | 说明 |\n|---|---|---|\n| `first_frame` | image_url | 首帧。必须显式填写，省略时按参考图提交 |\n| `reference_image` | image_url | 参考图 |\n",
                     "additionalProperties": true,
                     "properties": {
                       "content": {
@@ -103,17 +103,6 @@
                         "type": "string",
                         "description": "反向提示词。"
                       },
-                      "enhance_prompt": {
-                        "type": "string",
-                        "enum": [
-                          "Enabled",
-                          "Disabled"
-                        ],
-                        "description": "自动优化提示词，`Enabled` / `Disabled`。",
-                        "examples": [
-                          "Enabled"
-                        ]
-                      },
                       "enhance_switch": {
                         "type": "string",
                         "enum": [
@@ -124,12 +113,19 @@
                         "examples": [
                           "Enabled"
                         ]
+                      },
+                      "prompt_extend": {
+                        "type": "boolean",
+                        "description": "是否开启提示词智能改写。`true` 开启，`false` 关闭。",
+                        "examples": [
+                          true
+                        ]
                       }
                     },
                     "x-apifox-orders": [
                       "content",
                       "negative_prompt",
-                      "enhance_prompt",
+                      "prompt_extend",
                       "enhance_switch"
                     ]
                   }

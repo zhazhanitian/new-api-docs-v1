@@ -82,7 +82,7 @@
                   },
                   "output_format": {
                     "type": "string",
-                    "description": "输出图像文件格式。不传时跟随模型默认值。\n\n**gpt-image-2 / Kling 系列**：支持 `jpeg` / `png`。\n\n**豆包 Seedream 系列**：支持 `jpeg` / `png` / `webp`；仅 `doubao-seedream-5-0` 系列支持。\n\n**其他模型**：不支持，传入后忽略。",
+                    "description": "输出图像文件格式。不传时跟随模型默认值。\n\n**gpt-image-2 / Kling 系列**：支持 `jpeg` / `png`。\n\n**豆包 Seedream 系列**：支持 `jpeg` / `png`；仅 `doubao-seedream-5-0` 系列支持。\n\n**其他模型**：不支持，传入后忽略。",
                     "examples": ["jpeg"]
                   },
                   "output_compression": {

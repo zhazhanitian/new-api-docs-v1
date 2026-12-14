@@ -1,0 +1,270 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Kling 图像生成",
+    "version": "2.0.0",
+    "description": "提交图像生成任务，立即返回任务 ID，生成在后台执行，可通过 GET /v2/image-tasks/:task_id 轮询状态和结果。\n"
+  },
+  "tags": [
+    {
+      "name": "图像（Images）/Kling系列"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "使用 Bearer Token 认证。\n格式: `Authorization: Bearer sk-xxxxxx`\n"
+      }
+    }
+  },
+  "paths": {
+    "/v2/image-tasks": {
+      "post": {
+        "tags": [
+          "图像（Images）/Kling系列"
+        ],
+        "summary": "Kling 图像生成",
+        "description": "提交图像生成任务，立即返回任务 ID，生成在后台执行，可通过 GET /v2/image-tasks/:task_id 轮询状态和结果。\n",
+        "operationId": "submitKlingImageTaskV2",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "图像生成任务请求，格式与 `/v1/images/generations` 保持一致",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "模型名称。\n\n| 模型 ID | 说明 |\n|---|---|\n| `kling-image-2.1` | Kling Image 2.1 |\n| `kling-image-3.0` | Kling Image 3.0 |\n| `kling-image-3.0-omni` | Kling Image 3.0 Omni，支持 `auto` 宽高比 |\n| `kling-image-o1` | Kling Image O1，支持 `auto` 宽高比 |\n| `kling-image-scene` | Kling Image Scene，扩图模式，需配合 `extra_fields.scene_type=\"image_expand\"` |\n",
+                    "examples": [
+                      "kling-image-2.1",
+                      "kling-image-3.0",
+                      "kling-image-3.0-omni",
+                      "kling-image-o1",
+                      "kling-image-scene"
+                    ]
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "description": "图像描述提示词。",
+                    "examples": [
+                      "一只橙色的猫坐在窗台上，背景是城市夜景"
+                    ]
+                  },
+                  "image": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ],
+                    "description": "图生图 / 多图融合的输入图片，支持图片 URL 或 Base64 编码字符串。单张传字符串，多张传字符串数组（最多 14 张，视模型而定）。\n\n**各模型参考图数量上限（超出将被自动截断）：**\n\n| 模型 | 最多参考图数 |\n|---|---|\n| `kling-image-2.1` | **4 张** |\n| `kling-image-3.0` | **1 张** |\n| `kling-image-3.0-omni` | **10 张** |\n| `kling-image-o1` | **10 张** |\n| `kling-image-scene` | **1 张**（扩图原图） |\n\n超出上限的图片将被自动截断，请勿超量传入。\n"
+                  },
+                  "n": {
+                    "type": "integer",
+                    "description": "生成图像数量。默认 1。\n\n支持 1-9 张，超出自动截断。\n",
+                    "examples": [
+                      1
+                    ]
+                  },
+                  "resolution": {
+                    "type": "string",
+                    "description": "分辨率档位。与像素 `size` 同时出现时返回 400。\n\n| 模型 | 取值 | 说明 |\n|---|---|---|\n| `kling-image-2.1`、`kling-image-3.0` | `1k` / `2k` | 小写。不传默认 `1k` |\n| `kling-image-3.0-omni`、`kling-image-o1` | `1k` / `2k` / `4k` | 小写。不传默认 `1k` |\n",
+                    "examples": [
+                      "1k"
+                    ]
+                  },
+                  "ratio": {
+                    "type": "string",
+                    "description": "宽高比。与 `size` 同时出现时返回 400。\n\n| 模型 | 取值 | 说明 |\n|---|---|---|\n| `kling-image-2.1`、`kling-image-3.0` | `1:1` / `2:3` / `3:2` / `3:4` / `4:3` / `9:16` / `16:9` / `21:9` | 不传默认 `1:1` |\n| `kling-image-3.0-omni`、`kling-image-o1` | `1:1` / `2:3` / `3:2` / `3:4` / `4:3` / `9:16` / `16:9` / `21:9` / `auto` | `auto` 由模型选择。不传默认 `1:1` |\n",
+                    "examples": [
+                      "16:9"
+                    ]
+                  },
+                  "response_format": {
+                    "type": "string",
+                    "description": "结果返回格式。`url`（默认，返回图片下载链接，24小时有效）或 `b64_json`（返回 Base64 编码字符串）。查询接口返回的 `images[]` 中对应字段会按此格式填充。",
+                    "examples": [
+                      "url"
+                    ]
+                  },
+                  "output_format": {
+                    "type": "string",
+                    "description": "输出图像文件格式。不传时跟随模型默认值。\n\n支持 `jpeg` / `png`。\n",
+                    "examples": [
+                      "jpeg"
+                    ]
+                  },
+                  "extra_fields": {
+                    "type": "object",
+                    "description": "模型扩展参数。下表没写的字段会被忽略。写了取值的字段，传表外的值会返回 400。\n\n| 参数 | 类型 | 取值 | 支持模型 | 说明 |\n|---|---|---|---|---|\n| `negative_prompt` | string | 无枚举 | Kling | 不希望出现在画面里的内容。 |\n| `seed` | integer | 无枚举 | Kling | 随机种子。 |\n| `scene_type` | string | `image_expand` | `kling-image-scene` | `image_expand` 按原图向外扩图，须同时传 `expansion` 和参考图。 |\n| `expansion` | object | `up` / `down` / `left` / `right`，各方向 `0`–`2` | `kling-image-scene` | 四个方向各自相对原图宽或高的扩充倍数。必须同时传 `scene_type`=`image_expand`。新图面积不超过原图 3 倍 |\n",
+                    "properties": {
+                      "negative_prompt": {
+                        "type": "string",
+                        "description": "反向提示词，描述不希望在图像中出现的元素。Kling 支持。"
+                      },
+                      "seed": {
+                        "type": "integer",
+                        "description": "随机种子。Kling 支持。"
+                      },
+                      "scene_type": {
+                        "type": "string",
+                        "description": "场景类型，用于触发特殊生成模式。\n\n**支持模型：**\n- `kling-image-scene`：传 `\"image_expand\"` 启用扩图模式（配合 `expansion` 参数使用）\n\n其他模型忽略此参数。",
+                        "examples": [
+                          "image_expand"
+                        ]
+                      },
+                      "expansion": {
+                        "type": "object",
+                        "description": "Kling 扩图参数，**仅 `kling-image-scene` 模型在 `scene_type=\"image_expand\"` 时有效**。\n各方向取值范围 `[0, 2]`，代表基于原图对应维度的扩充倍数；新图整体面积不得超过原图的 3 倍。\n需同时传入 `image`（原图）和 `extra_fields.scene_type=\"image_expand\"`。\n\n示例：`{\"up\": 0.1, \"down\": 0.2, \"left\": 0.3, \"right\": 0.4}`",
+                        "properties": {
+                          "up": {
+                            "type": "number",
+                            "description": "向上扩充比例，基于原图高度，取值 [0, 2]"
+                          },
+                          "down": {
+                            "type": "number",
+                            "description": "向下扩充比例，基于原图高度，取值 [0, 2]"
+                          },
+                          "left": {
+                            "type": "number",
+                            "description": "向左扩充比例，基于原图宽度，取值 [0, 2]"
+                          },
+                          "right": {
+                            "type": "number",
+                            "description": "向右扩充比例，基于原图宽度，取值 [0, 2]"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "model",
+                  "prompt"
+                ],
+                "x-apifox-orders": [
+                  "model",
+                  "prompt",
+                  "image",
+                  "n",
+                  "resolution",
+                  "ratio",
+                  "response_format",
+                  "output_format",
+                  "extra_fields"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "任务提交成功，返回任务信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "响应码，成功时为 `success`",
+                      "examples": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "任务信息",
+                      "properties": {
+                        "task_id": {
+                          "type": "string",
+                          "description": "任务 ID，用于后续查询状态",
+                          "examples": [
+                            "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "NOT_START",
+                            "QUEUED"
+                          ],
+                          "description": "任务初始状态。不同渠道表现不同：\n- `QUEUED` — 豆包 Seedream 系列，已进入本地队列（goroutine 后台处理）\n- `NOT_START` — 原生异步渠道，已提交至上游，等待系统轮询\n\n请使用 `GET /v2/image-tasks/{task_id}` 轮询最终状态。",
+                          "examples": [
+                            "QUEUED"
+                          ]
+                        },
+                        "progress": {
+                          "type": "string",
+                          "description": "处理进度",
+                          "examples": [
+                            "0%"
+                          ]
+                        },
+                        "model": {
+                          "type": "string",
+                          "description": "使用的模型名称"
+                        },
+                        "images": {
+                          "type": "array",
+                          "description": "生成图片列表，提交时为空数组，完成后通过查询接口获取",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "url": {
+                                "type": "string",
+                                "description": "图片 URL（response_format=url 时有值）"
+                              },
+                              "b64_json": {
+                                "type": "string",
+                                "description": "Base64 编码图片数据（response_format=b64_json 时有值）"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "required": [
+                        "task_id",
+                        "status"
+                      ],
+                      "x-apifox-orders": [
+                        "task_id",
+                        "status",
+                        "progress",
+                        "model",
+                        "images"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "data"
+                  ],
+                  "x-apifox-orders": [
+                    "code",
+                    "data"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

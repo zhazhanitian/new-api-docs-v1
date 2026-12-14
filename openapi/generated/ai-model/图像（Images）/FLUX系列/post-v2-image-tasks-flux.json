@@ -1,0 +1,246 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "FLUX 图像生成",
+    "version": "2.0.0",
+    "description": "提交图像生成任务，立即返回任务 ID，生成在后台执行，可通过 GET /v2/image-tasks/:task_id 轮询状态和结果。\n"
+  },
+  "tags": [
+    {
+      "name": "图像（Images）/FLUX系列"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "使用 Bearer Token 认证。\n格式: `Authorization: Bearer sk-xxxxxx`\n"
+      }
+    }
+  },
+  "paths": {
+    "/v2/image-tasks": {
+      "post": {
+        "tags": [
+          "图像（Images）/FLUX系列"
+        ],
+        "summary": "FLUX 图像生成",
+        "description": "提交图像生成任务，立即返回任务 ID，生成在后台执行，可通过 GET /v2/image-tasks/:task_id 轮询状态和结果。\n",
+        "operationId": "submitFluxImageTaskV2",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "图像生成任务请求，格式与 `/v1/images/generations` 保持一致",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "模型名称。\n\n| 模型 ID | 说明 |\n|---|---|\n| `flux-3-image` | FLUX 3 Image。按 `resolution` 计费。`n` 只能为 1，参考图最多 10 张。支持 `extra_fields.safety_tolerance`、`extra_fields.grounding` |\n| `flux-3-image-klein` | FLUX 3 Image Klein。分辨率和画幅与 `flux-3-image` 相同。支持 `output_format`、`extra_fields.seed`、`extra_fields.steps` |\n",
+                    "examples": [
+                      "flux-3-image",
+                      "flux-3-image-klein"
+                    ]
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "description": "图像描述提示词。",
+                    "examples": [
+                      "一只橙色的猫坐在窗台上，背景是城市夜景"
+                    ]
+                  },
+                  "image": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ],
+                    "description": "图生图 / 多图融合的输入图片，支持图片 URL 或 Base64 编码字符串。单张传字符串，多张传字符串数组（最多 14 张，视模型而定）。\n\n**各模型参考图数量上限（超出将被自动截断）：**\n\n| 模型 | 最多参考图数 |\n|---|---|\n| `flux-3-image` / `flux-3-image-klein` | **10 张** |\n\n超出上限的图片将被自动截断，请勿超量传入。\n"
+                  },
+                  "n": {
+                    "type": "integer",
+                    "description": "生成图像数量。默认 1。\n\n**flux-3-image / flux-3-image-klein**：只支持 1 张，大于 1 返回 400。\n",
+                    "examples": [
+                      1
+                    ]
+                  },
+                  "resolution": {
+                    "type": "string",
+                    "description": "分辨率档位。与像素 `size` 同时出现时返回 400。\n\n| 模型 | 取值 | 说明 |\n|---|---|---|\n| `flux-3-image`、`flux-3-image-klein` | `768sq` / `1k` / `1.5k` / `2k` / `4k` | 大小写不敏感，`768` 等同 `768sq`。不传默认 `1k`，并按该档计费 |\n",
+                    "examples": [
+                      "1k"
+                    ]
+                  },
+                  "ratio": {
+                    "type": "string",
+                    "description": "宽高比。与 `size` 同时出现时返回 400。\n\n| 模型 | 取值 | 说明 |\n|---|---|---|\n| `flux-3-image`、`flux-3-image-klein` | `21:9` / `2:1` / `16:9` / `3:2` / `7:5` / `4:3` / `5:4` / `1:1` / `4:5` / `3:4` / `5:7` / `2:3` / `9:16` / `1:2` / `9:21` / `auto` | 写入上游 `aspect_ratio`。不传时上游按 `auto` |\n",
+                    "examples": [
+                      "16:9"
+                    ]
+                  },
+                  "response_format": {
+                    "type": "string",
+                    "description": "结果返回格式。`url`（默认，返回图片下载链接，24小时有效）或 `b64_json`（返回 Base64 编码字符串）。查询接口返回的 `images[]` 中对应字段会按此格式填充。",
+                    "examples": [
+                      "url"
+                    ]
+                  },
+                  "output_format": {
+                    "type": "string",
+                    "description": "输出图像文件格式。不传时跟随模型默认值。\n\n**flux-3-image-klein**：支持 `jpeg` / `png`，`jpg` 等同 `jpeg`。不支持 `webp`。\n",
+                    "examples": [
+                      "jpeg"
+                    ]
+                  },
+                  "extra_fields": {
+                    "type": "object",
+                    "description": "模型扩展参数。下表没写的字段会被忽略。写了取值的字段，传表外的值会返回 400。\n\n| 参数 | 类型 | 取值 | 支持模型 | 说明 |\n|---|---|---|---|---|\n| `seed` | integer | `0`–`4294967295` | `flux-3-image-klein` | 随机种子。`flux-3-image` 传入返回 400。 |\n| `steps` | integer | `1`–`16` | `flux-3-image-klein` | 生成步数。不传默认 16，不影响价格。其他模型传入返回 400 |\n| `safety_tolerance` | integer | `0`–`4` | `flux-3-image` | 内容安全容忍度，0 最严格。不传默认 2。Klein 传入返回 400 |\n| `grounding` | boolean | `true` / `false` | `flux-3-image` | 是否允许生成前检索。必须是布尔值，不能传字符串。不传默认 `true`。Klein 传入返回 400 |\n",
+                    "properties": {
+                      "seed": {
+                        "type": "integer",
+                        "description": "随机种子。`flux-3-image-klein` 取值 `0`–`4294967295`，不影响价格。`flux-3-image` 传入返回 400。"
+                      },
+                      "steps": {
+                        "type": "integer",
+                        "description": "生成步数，仅 `flux-3-image-klein`。取值 `1`–`16`，不传默认 16，不影响价格。`flux-3-image` 传入返回 400，其余模型传入后忽略。"
+                      },
+                      "safety_tolerance": {
+                        "type": "integer",
+                        "description": "内容安全容忍度，仅 `flux-3-image`。取值 `0`–`4`，0 最严格，不传默认 2。Klein 传入返回 400。"
+                      },
+                      "grounding": {
+                        "type": "boolean",
+                        "description": "是否允许生成前检索，仅 `flux-3-image`。必须是布尔值。不传默认 `true`。Klein 传入返回 400。"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "model",
+                  "prompt"
+                ],
+                "x-apifox-orders": [
+                  "model",
+                  "prompt",
+                  "image",
+                  "n",
+                  "resolution",
+                  "ratio",
+                  "response_format",
+                  "output_format",
+                  "extra_fields"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "任务提交成功，返回任务信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "响应码，成功时为 `success`",
+                      "examples": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "description": "任务信息",
+                      "properties": {
+                        "task_id": {
+                          "type": "string",
+                          "description": "任务 ID，用于后续查询状态",
+                          "examples": [
+                            "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "NOT_START",
+                            "QUEUED"
+                          ],
+                          "description": "任务初始状态。不同渠道表现不同：\n- `QUEUED` — 豆包 Seedream 系列，已进入本地队列（goroutine 后台处理）\n- `NOT_START` — 原生异步渠道，已提交至上游，等待系统轮询\n\n请使用 `GET /v2/image-tasks/{task_id}` 轮询最终状态。",
+                          "examples": [
+                            "QUEUED"
+                          ]
+                        },
+                        "progress": {
+                          "type": "string",
+                          "description": "处理进度",
+                          "examples": [
+                            "0%"
+                          ]
+                        },
+                        "model": {
+                          "type": "string",
+                          "description": "使用的模型名称"
+                        },
+                        "images": {
+                          "type": "array",
+                          "description": "生成图片列表，提交时为空数组，完成后通过查询接口获取",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "url": {
+                                "type": "string",
+                                "description": "图片 URL（response_format=url 时有值）"
+                              },
+                              "b64_json": {
+                                "type": "string",
+                                "description": "Base64 编码图片数据（response_format=b64_json 时有值）"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "required": [
+                        "task_id",
+                        "status"
+                      ],
+                      "x-apifox-orders": [
+                        "task_id",
+                        "status",
+                        "progress",
+                        "model",
+                        "images"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "data"
+                  ],
+                  "x-apifox-orders": [
+                    "code",
+                    "data"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

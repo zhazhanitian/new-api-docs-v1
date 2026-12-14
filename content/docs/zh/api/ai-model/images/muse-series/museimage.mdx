@@ -1,0 +1,22 @@
+---
+title: Muse 图像生成
+full: true
+_openapi:
+  method: POST
+  toc: []
+  structuredData:
+    headings: []
+    contents:
+      - content: |
+          提交图像生成任务，立即返回任务 ID，生成在后台执行，可通过查询接口轮询状态和结果。
+
+          **参考图（图生图）：** 通过 `image` 字段传入，单张传字符串，多张传字符串数组，即可触发图生图模式。
+---
+
+提交图像生成任务，立即返回任务 ID，生成在后台执行，可通过查询接口轮询状态和结果。
+
+**参考图（图生图）：** 通过 `image` 字段传入，单张传字符串，多张传字符串数组，即可触发图生图模式。
+
+请求地址仍为 `POST /v2/image-tasks`，完成后用 `GET /v2/image-tasks/{task_id}` 查询。本页只放 Muse 的模型说明。
+
+<APIPage document={"openapi/generated/ai-model/图像（Images）/Muse系列/post-v2-image-tasks-muse.json"} operations={[{"path":"/v2/image-tasks","method":"post"}]} />

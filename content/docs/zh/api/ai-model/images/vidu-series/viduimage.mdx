@@ -1,5 +1,5 @@
 ---
-title: 提交异步图像生成任务
+title: Vidu 图像生成
 full: true
 _openapi:
   method: POST
@@ -17,4 +17,6 @@ _openapi:
 
 **参考图（图生图）：** 通过 `image` 字段传入，单张传字符串，多张传字符串数组，即可触发图生图模式。
 
-<APIPage document={"openapi/generated/ai-model/图像（Images）/异步图像任务/post-v2-image-tasks.json"} operations={[{"path":"/v2/image-tasks","method":"post"}]} />
+请求地址仍为 `POST /v2/image-tasks`，完成后用 `GET /v2/image-tasks/{task_id}` 查询。本页只放 Vidu 的模型说明。
+
+<APIPage document={"openapi/generated/ai-model/图像（Images）/Vidu系列/post-v2-image-tasks-vidu.json"} operations={[{"path":"/v2/image-tasks","method":"post"}]} />

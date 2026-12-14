@@ -64,23 +64,12 @@
                   },
                   "metadata": {
                     "type": "object",
-                    "description": "扩展参数。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `negative_prompt` | string | 反向提示词 |\n| `enhance_prompt` | string | 自动优化提示词，`Enabled` / `Disabled` |\n| `enhance_switch` | string | 视频超分增强，`Enabled` / `Disabled` |\n",
+                    "description": "扩展参数。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `negative_prompt` | string | 反向提示词 |\n| `prompt_extend` | boolean | 是否开启提示词智能改写，`true` 开启，`false` 关闭 |\n| `enhance_switch` | string | 视频超分增强，`Enabled` / `Disabled` |\n",
                     "additionalProperties": true,
                     "properties": {
                       "negative_prompt": {
                         "type": "string",
                         "description": "反向提示词。"
-                      },
-                      "enhance_prompt": {
-                        "type": "string",
-                        "enum": [
-                          "Enabled",
-                          "Disabled"
-                        ],
-                        "description": "自动优化提示词，`Enabled` / `Disabled`。",
-                        "examples": [
-                          "Enabled"
-                        ]
                       },
                       "enhance_switch": {
                         "type": "string",
@@ -92,11 +81,18 @@
                         "examples": [
                           "Enabled"
                         ]
+                      },
+                      "prompt_extend": {
+                        "type": "boolean",
+                        "description": "是否开启提示词智能改写。`true` 开启，`false` 关闭。",
+                        "examples": [
+                          true
+                        ]
                       }
                     },
                     "x-apifox-orders": [
                       "negative_prompt",
-                      "enhance_prompt",
+                      "prompt_extend",
                       "enhance_switch"
                     ]
                   }
