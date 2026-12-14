@@ -39,13 +39,14 @@
                 "properties": {
                   "model": {
                     "type": "string",
-                    "description": "模型名称。\n\n| 模型 ID | 系列名 | 说明 |\n|---|---|---|\n| `GG-2.5-flash-image` | Nano Banana | Gemini 2.5 Flash Image |\n| `GG-3-pro-image` | Nano Banana Pro | Gemini 3 Pro Image |\n| `GG-3.1-flash-image` | Nano Banana 2 | Gemini 3.1 Flash Image |\n| `GG-nano-banana-3` | Nano Banana 3 | Gemini Nano Banana 3 |\n| `GG-nano-banana-2.1` | Nano Banana 2.1 | Gemini Nano Banana 2.1 |\n",
+                    "description": "模型名称。\n\n| 模型 ID | 系列名 | 说明 |\n|---|---|---|\n| `GG-2.5-flash-image` | Nano Banana | Gemini 2.5 Flash Image |\n| `GG-3-pro-image` | Nano Banana Pro | Gemini 3 Pro Image |\n| `GG-3.1-flash-image` | Nano Banana 2 | Gemini 3.1 Flash Image |\n| `GG-nano-banana-3` | Nano Banana 3 | Gemini Nano Banana 3 |\n| `GG-nano-banana-2.1` | Nano Banana 2.1 | Gemini Nano Banana 2.1 |\n| `GG-nano-banana-2-lite` | Nano Banana 2 Lite | Gemini 3.1 Flash Lite Image |\n",
                     "examples": [
                       "GG-2.5-flash-image",
                       "GG-3-pro-image",
                       "GG-3.1-flash-image",
                       "GG-nano-banana-3",
-                      "GG-nano-banana-2.1"
+                      "GG-nano-banana-2.1",
+                      "GG-nano-banana-2-lite"
                     ]
                   },
                   "prompt": {
@@ -67,25 +68,25 @@
                         }
                       }
                     ],
-                    "description": "图生图 / 多图融合的输入图片，支持图片 URL 或 Base64 编码字符串。单张传字符串，多张传字符串数组。张数上限见下表。\n\n**各模型参考图数量上限：**\n\n| 模型 | 最多参考图数 |\n|---|---|\n| `GG-2.5-flash-image` | **3 张** |\n| `GG-3-pro-image` | **14 张** |\n| `GG-3.1-flash-image` | **14 张** |\n| `GG-nano-banana-3` | **14 张**，超过 14 张返回 400 |\n| `GG-nano-banana-2.1` | 不设固定张数上限 |\n\n`GG-2.5-flash-image`、`GG-3-pro-image`、`GG-3.1-flash-image` 超出上限的图片会被截断。`GG-nano-banana-3` 超过 14 张返回 400。`GG-nano-banana-2.1` 不截断。分层 SVG 不传参考图。超分、蒙版和图层分解至少传 1 张；蒙版和图层分解以第一张为原图，后面可以再追加参考图。\n"
+                    "description": "图生图 / 多图融合的输入图片，支持图片 URL 或 Base64 编码字符串。单张传字符串，多张传字符串数组。张数上限见下表。\n\n**各模型参考图数量上限：**\n\n| 模型 | 最多参考图数 |\n|---|---|\n| `GG-2.5-flash-image` | **3 张** |\n| `GG-3-pro-image` | **14 张** |\n| `GG-3.1-flash-image` | **14 张** |\n| `GG-nano-banana-3` | **14 张**，超过 14 张返回 400 |\n| `GG-nano-banana-2.1` | 不设固定张数上限 |\n| `GG-nano-banana-2-lite` | **14 张**，超出截断 |\n\n`GG-2.5-flash-image`、`GG-3-pro-image`、`GG-3.1-flash-image` 超出上限的图片会被截断。`GG-nano-banana-3` 超过 14 张返回 400。`GG-nano-banana-2.1` 不截断。分层 SVG 不传参考图。超分、蒙版和图层分解至少传 1 张；蒙版和图层分解以第一张为原图，后面可以再追加参考图。\n"
                   },
                   "n": {
                     "type": "integer",
-                    "description": "生成图像数量。默认 1。\n\n底层 API 不支持数量参数，`n` 字段传入后会被忽略，固定返回 1 张。\n\n**GG-nano-banana-3**：1K–4K 为 1-4。8K、超分、分层 SVG、图层分解、蒙版和联网搜索为 1，大于 1 返回 400。\n**GG-nano-banana-2.1**：1-4，大于 4 返回 400。\n",
+                    "description": "生成图像数量。默认 1。\n\n底层 API 不支持数量参数，`n` 字段传入后会被忽略，固定返回 1 张。\n\n**GG-nano-banana-3**：1K–4K 为 1-4。8K、超分、分层 SVG、图层分解、蒙版和联网搜索为 1，大于 1 返回 400。\n**GG-nano-banana-2.1**：1-4，大于 4 返回 400。\n**GG-nano-banana-2-lite**：只支持 1，大于 1 返回 400。\n",
                     "examples": [
                       1
                     ]
                   },
                   "resolution": {
                     "type": "string",
-                    "description": "分辨率档位。与像素 `size` 同时出现时返回 400。\n\n| 模型 | 取值 | 说明 |\n|---|---|---|\n| `GG-2.5-flash-image`、`GG-3-pro-image` | `1K` / `2K` / `4K` | 大写。不传默认 `1K` |\n| `GG-3.1-flash-image` | `720P` / `1K` / `2K` / `4K` | 大写。不传默认 `1K` |\n| `GG-nano-banana-3` | `1K` / `2K` / `4K` / `8K` | 普通生成不传默认 `1K`。超分必填 `2K` / `4K` / `8K`。图层分解为 `1K` / `2K`，不传默认 `2K`。分层 SVG 省略或传 `1K`。蒙版编辑省略 |\n| `GG-nano-banana-2.1` | `1K` / `2K` / `4K` | 不传默认 `1K` |\n",
+                    "description": "分辨率档位。与像素 `size` 同时出现时返回 400。\n\n| 模型 | 取值 | 说明 |\n|---|---|---|\n| `GG-2.5-flash-image`、`GG-3-pro-image` | `1K` / `2K` / `4K` | 大写。不传默认 `1K` |\n| `GG-3.1-flash-image` | `720P` / `1K` / `2K` / `4K` | 大写。不传默认 `1K` |\n| `GG-nano-banana-3` | `1K` / `2K` / `4K` / `8K` | 普通生成不传默认 `1K`。超分必填 `2K` / `4K` / `8K`。图层分解为 `1K` / `2K`，不传默认 `2K`。分层 SVG 省略或传 `1K`。蒙版编辑省略 |\n| `GG-nano-banana-2.1` | `1K` / `2K` / `4K` | 不传默认 `1K` |\n| `GG-nano-banana-2-lite` | `1K` | 不传默认 `1K` |\n",
                     "examples": [
                       "1K"
                     ]
                   },
                   "ratio": {
                     "type": "string",
-                    "description": "宽高比。与 `size` 同时出现时返回 400。\n\n| 模型 | 取值 | 说明 |\n|---|---|---|\n| `GG-2.5-flash-image`、`GG-3-pro-image` | `1:1` / `2:3` / `3:2` / `3:4` / `4:3` / `4:5` / `5:4` / `9:16` / `16:9` / `21:9` | 不传默认 `1:1` |\n| `GG-3.1-flash-image` | `1:1` / `2:3` / `3:2` / `3:4` / `4:3` / `4:5` / `5:4` / `9:16` / `16:9` / `21:9` / `1:4` / `4:1` / `1:8` / `8:1` | 不传默认 `1:1` |\n| `GG-nano-banana-3` | `1:1` / `1:4` / `1:8` / `2:3` / `3:2` / `3:4` / `4:1` / `4:3` / `4:5` / `5:4` / `8:1` / `9:16` / `16:9` / `21:9` / `auto` | 不传由模型决定。超分省略或传 `auto`。蒙版编辑省略 |\n| `GG-nano-banana-2.1` | `1:1` / `1:4` / `1:8` / `2:3` / `3:2` / `3:4` / `4:1` / `4:3` / `4:5` / `5:4` / `8:1` / `9:16` / `16:9` / `21:9` / `auto` | 不传由模型决定。图生图跟随参考图 |\n",
+                    "description": "宽高比。与 `size` 同时出现时返回 400。\n\n| 模型 | 取值 | 说明 |\n|---|---|---|\n| `GG-2.5-flash-image`、`GG-3-pro-image` | `1:1` / `2:3` / `3:2` / `3:4` / `4:3` / `4:5` / `5:4` / `9:16` / `16:9` / `21:9` | 不传默认 `1:1` |\n| `GG-3.1-flash-image` | `1:1` / `2:3` / `3:2` / `3:4` / `4:3` / `4:5` / `5:4` / `9:16` / `16:9` / `21:9` / `1:4` / `4:1` / `1:8` / `8:1` | 不传默认 `1:1` |\n| `GG-nano-banana-3` | `1:1` / `1:4` / `1:8` / `2:3` / `3:2` / `3:4` / `4:1` / `4:3` / `4:5` / `5:4` / `8:1` / `9:16` / `16:9` / `21:9` / `auto` | 不传由模型决定。超分省略或传 `auto`。蒙版编辑省略 |\n| `GG-nano-banana-2.1` | `1:1` / `1:4` / `1:8` / `2:3` / `3:2` / `3:4` / `4:1` / `4:3` / `4:5` / `5:4` / `8:1` / `9:16` / `16:9` / `21:9` / `auto` | 不传由模型决定。图生图跟随参考图 |\n| `GG-nano-banana-2-lite` | `1:1` / `3:2` / `2:3` / `4:3` / `3:4` / `16:9` / `9:16` / `5:4` / `4:5` / `21:9` / `auto` | 不传默认 `1:1`。`auto` 由模型选择；图生图传 `auto` 时跟随参考图 |\n",
                     "examples": [
                       "1:1"
                     ]
