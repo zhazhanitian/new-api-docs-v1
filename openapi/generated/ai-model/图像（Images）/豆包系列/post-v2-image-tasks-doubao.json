@@ -107,7 +107,7 @@
                   },
                   "output_format": {
                     "type": "string",
-                    "description": "输出图像文件格式。不传时跟随模型默认值。\n\n`doubao-seedream-5.5`：`png` / `jpeg`，默认 `png`。\n\n`doubao-seedream-5.0-pro`、`doubao-seedream-5.0-flash`：`png` / `jpeg`，默认 `jpeg`。\n\n`doubao-seedream-5.0-lite`、`doubao-seedream-5-0-260128`：`jpeg` / `png` / `webp`。\n\n4.5 不支持。图层拆分时，`output_format` 只决定底图，图层始终是 png。`jpeg` 和 `background=transparent` 同时出现返回 400。\n",
+                    "description": "输出图像文件格式。不传时跟随模型默认值。\n\n`doubao-seedream-5.5`：`png` / `jpeg`，默认 `png`。\n\n`doubao-seedream-5.0-pro`、`doubao-seedream-5.0-flash`：`png` / `jpeg`，默认 `jpeg`。\n\n`doubao-seedream-5.0-lite`、`doubao-seedream-5-0-260128`：`jpeg` / `png`。\n\n4.5 不支持。图层拆分时，`output_format` 只决定底图，图层始终是 png。`jpeg` 和 `background=transparent` 同时出现返回 400。\n",
                     "examples": [
                       "jpeg"
                     ]
@@ -118,7 +118,7 @@
                   },
                   "extra_fields": {
                     "type": "object",
-                    "description": "模型扩展参数。字段都写在这一层，网关会组装成上游需要的对象。下表没写的字段会被忽略。写了取值的字段，传表外的值会返回 400。\n\n| 参数 | 类型 | 取值 | 支持模型 | 说明 |\n|---|---|---|---|---|\n| `optimize_prompt_mode` | string | 不传等于 `standard` | 5.5、5.0 Flash 只接受 `standard`。5.0 Pro、4.0 接受 `standard` 或 `fast`。5.0 Lite、4.5 传入返回 400 | `standard`：质量更高，耗时较长。`fast`：耗时更短，效果略低 |\n| `background` | string | 见说明 | 5.5：`auto` / `transparent` / `opaque`，默认 `auto`。5.0 Pro、5.0 Flash：`transparent` / `opaque`，默认 `opaque` | `auto`：根据提示词和 `output_format` 自动判断。输出格式为 `jpeg` 时不带透明通道。`transparent`：输出带透明通道的图片（RGBA 图）。`opaque`：输出不带透明通道的图片（RGB 图）。图层拆分时不能传。`transparent` 需要 `output_format=png`。5.0 Pro、5.0 Flash 的透明底只接受 1 张本身带透明通道的参考图，不能文生透明图。5.5 可以文生透明图，也可以最多用 10 张参考图，参考图不必本身透明 |\n| `layer_decomposition` | boolean | 默认 `false` | 5.5、5.0 Pro、5.0 Flash | `true` 时把 1 张图拆成 1 张底图和多个透明 PNG 图层。必须且只能传 1 张参考图。任一图层失败则整次请求失败。5.5 最多 1 张底图加 99 个图层。5.0 Pro、5.0 Flash 最多 1 张底图加 16 个图层 |\n| `layer_max_images` | integer | `2`–`100`，默认 `30` | 仅 5.5，且 `layer_decomposition` 为 `true` | 本次最多输出的图片总数，包含底图。数值越大，拆分通常越细 |\n| `text_recognition` | boolean | 默认 `false` | 仅 5.5，且 `layer_decomposition` 为 `true` | `true` 时对规整文字图层返回文本和样式。艺术字、手写体不返回 |\n| `guidance_scale` | number | 推荐 `1`–`5` | Seedream 4.5、5.0 Lite、5.0 Pro、5.0 Flash。5.5 传入返回 400 | 提示词贴合强度。数值越大，画面越跟着 prompt 走 |\n",
+                    "description": "模型扩展参数。字段都写在这一层，网关会组装成上游需要的对象。下表没写的字段会被忽略。写了取值的字段，传表外的值会返回 400。\n\n| 参数 | 类型 | 取值 | 支持模型 | 说明 |\n|---|---|---|---|---|\n| `optimize_prompt_mode` | string | 不传等于 `standard` | 5.5、5.0 Flash 只接受 `standard`。5.0 Pro、4.0 接受 `standard` 或 `fast`。5.0 Lite、4.5 传入返回 400 | `standard`：质量更高，耗时较长。`fast`：耗时更短，效果略低 |\n| `background` | string | 见说明 | 5.5：`auto` / `transparent` / `opaque`，默认 `auto`。5.0 Pro、5.0 Flash：`transparent` / `opaque`，默认 `opaque` | `auto`：根据提示词和 `output_format` 自动判断。输出格式为 `jpeg` 时不带透明通道。`transparent`：输出带透明通道的图片（RGBA 图）。`opaque`：输出不带透明通道的图片（RGB 图）。图层拆分时不能传。`transparent` 需要 `output_format=png`。5.0 Pro、5.0 Flash 的透明底只接受 1 张本身带透明通道的参考图，不能文生透明图。5.5 可以文生透明图，也可以最多用 10 张参考图，参考图不必本身透明 |\n| `layer_decomposition` | boolean | 默认 `false` | 5.5、5.0 Pro、5.0 Flash | `true` 时把 1 张图拆成 1 张底图和多个透明 PNG 图层。必须且只能传 1 张参考图。任一图层失败则整次请求失败。5.5 最多 1 张底图加 99 个图层。5.0 Pro、5.0 Flash 最多 1 张底图加 16 个图层 |\n| `layer_max_images` | integer | `2`–`100`，默认 `30` | 仅 5.5，且 `layer_decomposition` 为 `true` | 本次最多输出的图片总数，包含底图。数值越大，拆分通常越细 |\n| `text_recognition` | boolean | 默认 `false` | 仅 5.5，且 `layer_decomposition` 为 `true` | `true` 时对规整文字图层返回文本和样式。艺术字、手写体不返回 |\n",
                     "properties": {
                       "optimize_prompt_mode": {
                         "type": "string",
@@ -139,10 +139,6 @@
                       "text_recognition": {
                         "type": "boolean",
                         "description": "图层拆分时是否返回规整文字的文本和样式。仅 Seedream 5.5，默认 false。艺术字和手写体不返回。"
-                      },
-                      "guidance_scale": {
-                        "type": "number",
-                        "description": "引导强度，控制生成图与提示词的贴合程度。Seedream 4.5、5.0 Lite、5.0 Pro、5.0 Flash 支持，推荐取值范围 1-5。5.5 不支持。"
                       }
                     }
                   }
