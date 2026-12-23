@@ -1,0 +1,111 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "豆包语音合成 3.0",
+    "version": "1.1.1",
+    "description": "使用 doubao-seed-tts-3.0 把文本合成为音频。voice 填系统音色或已激活的复刻音色 ID。"
+  },
+  "paths": {
+    "/v1/audio/speech": {
+      "post": {
+        "summary": "豆包语音合成 3.0",
+        "description": "默认直接返回音频字节。enable_subtitle 为 true 时返回 JSONL，包含 audio 和 alignment 事件。text 与 ssml 二选一，text 最长 10000 字。计费按 text 或 ssml 的字符数。model_id 由网关按 model 固定为 doubao-seed-tts-3.0。未列出的字段会被忽略。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["model", "voice"],
+                "properties": {
+                  "model": { "type": "string", "enum": ["doubao-seed-tts-3.0"], "description": "调用方模型名。" },
+                  "voice": { "type": "string", "description": "音色 ID，对应官方路径参数 voice_id。系统音色见文档「系统音色」，也可以填已激活的复刻音色 ID。例如 multi_female_tuanzi_v3_uranus_bigtts。" },
+                  "text": { "type": "string", "description": "要合成的文本，最长 10000 字，与 ssml 二选一。可嵌入音频情感标签，可选写法见文档「音频情感标签」。" },
+                  "ssml": { "type": "string", "description": "完整 SSML 文本，与 text 互斥。" },
+                  "language_code": { "type": "string", "description": "合成语种或方言，默认 auto。可选代码见文档「语种列表」。例如 zh、en、zh-CN-x-sichuan。" },
+                  "output_format": {
+                    "type": "object",
+                    "description": "音频输出格式、采样率和码率。\n\n| 参数 | 类型 | 取值 | 说明 |\n|---|---|---|---|\n| `format` | string | `mp3` / `pcm` / `ogg_opus` | 默认 `mp3` |\n| `sample_rate` | integer | `8000` / `16000` / `22050` / `24000` / `32000` / `44100` / `48000` | mp3 和 pcm 默认 `24000`。ogg_opus 固定 `48000` |\n| `bit_rate` | integer | `64000` / `160000` | mp3 和 ogg_opus 默认 `64000`。mp3 采样率为 `8000` 时只能为 `64000`。pcm 省略此字段 |\n",
+                    "properties": {
+                      "format": { "type": "string", "enum": ["mp3", "pcm", "ogg_opus"], "description": "默认 mp3。" },
+                      "sample_rate": { "type": "integer", "enum": [8000, 16000, 22050, 24000, 32000, 44100, 48000], "description": "mp3 和 pcm 默认 24000。ogg_opus 固定 48000。" },
+                      "bit_rate": { "type": "integer", "enum": [64000, 160000], "description": "mp3 和 ogg_opus 默认 64000。mp3 采样率为 8000 时只能为 64000。pcm 省略此字段。" }
+                    }
+                  },
+                  "voice_settings": {
+                    "type": "object",
+                    "description": "语音表达效果。\n\n| 参数 | 类型 | 取值 | 说明 |\n|---|---|---|---|\n| `speed` | number | `0.5`–`2` | 语速倍率，默认 `1.0` |\n| `volume` | number | `0.5`–`2` | 音量倍率，默认 `1.0` |\n| `pitch` | integer | `-12`–`12` | 音高偏移，默认 `0` |\n| `instructions` | string[] | 自然语言 | 表达指令数组，例如 `[\"温柔自然\"]`。官方没有封闭枚举 |\n| `similarity_boost` | boolean | `true` / `false` | 声音相似度增强，默认 `false`。仅复刻音色支持 |\n| `fidelity_boost` | boolean | `true` / `false` | 默认 `true`。`true` 优先合成效果，`false` 优先缩短首包等待。为 `false` 时文本可使用全部 82 个情感标签 |\n| `dialect_boost` | boolean | `true` / `false` | 默认 `false`。依据 `instructions[0]` 增强方言表现 |\n",
+                    "properties": {
+                      "speed": { "type": "number", "minimum": 0.5, "maximum": 2, "description": "语速倍率，默认 1.0。" },
+                      "volume": { "type": "number", "minimum": 0.5, "maximum": 2, "description": "音量倍率，默认 1.0。" },
+                      "pitch": { "type": "integer", "minimum": -12, "maximum": 12, "description": "音高偏移，默认 0。" },
+                      "instructions": { "type": "array", "items": { "type": "string" }, "description": "自然语言表达指令数组，例如 [\"温柔自然\"]。官方未给出封闭枚举，写法见文档「表达指令」。" },
+                      "similarity_boost": { "type": "boolean", "description": "声音相似度增强，默认 false。仅复刻音色支持。" },
+                      "fidelity_boost": { "type": "boolean", "description": "默认 true。true 优先合成效果，false 优先缩短首包等待。" },
+                      "dialect_boost": { "type": "boolean", "description": "默认 false。依据 instructions[0] 增强方言表现。" }
+                    }
+                  },
+                  "enable_subtitle": { "type": "boolean", "description": "默认 false。为 true 时通过 alignment 事件返回字词级字幕时间戳。" },
+                  "pronunciation_dictionary": {
+                    "type": "object",
+                    "description": "发音或文本替换规则。\n\n| 参数 | 类型 | 说明 |\n|---|---|---|\n| `tone` | string[] | 每条规则用 `/` 分隔原词和修正内容。发音修正例如 `北京/(bei3)(jing1)`；文本转写例如 `omg/oh my god` |\n",
+                    "properties": {
+                      "tone": {
+                        "type": "array",
+                        "items": { "type": "string" },
+                        "description": "每条规则用 / 分隔原词和修正内容。发音修正例如 北京/(bei3)(jing1)；文本转写例如 omg/oh my god。"
+                      }
+                    }
+                  },
+                  "session_id": { "type": "string", "description": "段落或多轮对话标识。同一段对话的多次串行合成传相同值。" },
+                  "watermark": {
+                    "type": "object",
+                    "description": "水印配置。默认不添加水印。\n\n| 参数 | 类型 | 取值 | 说明 |\n|---|---|---|---|\n| `aigc_watermark` | boolean | `true` / `false` | 默认 `false`。开启后在合成结尾增加音频节奏标识 |\n| `aigc_metadata` | object | 见下表 | 隐式水印配置 |\n| `aigc_metadata.enable` | boolean | `true` / `false` | 默认 `false` |\n| `aigc_metadata.content_producer` | string | | 合成服务提供者的名称或编码 |\n| `aigc_metadata.produce_id` | string | | 内容制作编号 |\n| `aigc_metadata.content_propagator` | string | | 内容传播服务提供者的名称或编码 |\n| `aigc_metadata.propagate_id` | string | | 内容传播编号 |\n",
+                    "properties": {
+                      "aigc_watermark": { "type": "boolean", "description": "默认 false。开启后在合成结尾增加音频节奏标识。" },
+                      "aigc_metadata": {
+                        "type": "object",
+                        "description": "隐式水印配置。",
+                        "properties": {
+                          "enable": { "type": "boolean", "description": "默认 false。true 启用隐式水印。" },
+                          "content_producer": { "type": "string", "description": "合成服务提供者的名称或编码。" },
+                          "produce_id": { "type": "string", "description": "内容制作编号。" },
+                          "content_propagator": { "type": "string", "description": "内容传播服务提供者的名称或编码。" },
+                          "propagate_id": { "type": "string", "description": "内容传播编号。" }
+                        }
+                      }
+                    }
+                  },
+                  "text_normalization": { "type": "boolean", "description": "默认 true。处理数字、日期等内容。" },
+                  "enable_markdown_filter": { "type": "boolean", "description": "默认 false。开启后解析输入文本中的 Markdown。朗读 LaTeX 时需设为 true。" },
+                  "enable_inline_tag": { "type": "boolean", "description": "默认 true。控制是否解析 [happy]、[laughs] 等语音标签。" },
+                  "max_length_to_filter_parenthesis": { "type": "integer", "description": "过滤括号内文本的长度，单位字符，默认 0 表示不过滤，推荐 0 到 100。" },
+                  "silence_duration": { "type": "integer", "minimum": 0, "maximum": 30000, "description": "末尾静音时长，单位毫秒，默认 0，范围 0 到 30000。" }
+                }
+              },
+              "example": {
+                "model": "doubao-seed-tts-3.0",
+                "text": "你好，欢迎使用语音合成。",
+                "voice": "multi_female_tuanzi_v3_uranus_bigtts",
+                "output_format": { "format": "mp3" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "默认返回音频字节。enable_subtitle 为 true 时返回 JSONL。",
+            "content": {
+              "audio/mpeg": {
+                "schema": { "type": "string", "format": "binary" }
+              },
+              "application/x-ndjson": {
+                "schema": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
