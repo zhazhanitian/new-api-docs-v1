@@ -1,0 +1,10 @@
+---
+title: 音色列表与查询
+full: true
+---
+
+`GET /v1/audio/voices` 不传 `id` 时返回系统音色，包含试听链接。传入 `id` 时查询已创建的复刻音色。按自定义名称查询时，`id` 填 `custom_speaker_id`，并同时传 `custom_speaker_id`。成功时返回 `{ success, message, data }`。
+
+系统音色对照表见 [系统音色](/zh/docs/api/ai-model/audio/doubao-voice/system-voices)。
+
+<APIPage document={"openapi/generated/ai-model/音频（Audio）/豆包语音/get-v1-audio-voices.json"} operations={[{"path":"/v1/audio/voices","method":"get"},{"path":"/v1/audio/voices/{id}","method":"get"}]} />

@@ -1,0 +1,8 @@
+---
+title: 音色注册
+full: true
+---
+
+上传音频样本注册复刻音色。`status` 为 2 或 4 后，可以把返回的 `speaker_id` 用作合成接口的 `voice`。`language` 填 [语种列表](/zh/docs/api/ai-model/audio/doubao-voice/languages) 里的复刻编号。`extra_params` 可传 `prompt_text`、`prosody_boost`、`demo_text`、`enable_audio_denoise`、`disable_volume_normalization`。成功时返回 `{ success, message, data }`，`data` 为上游注册结果。
+
+<APIPage document={"openapi/generated/ai-model/音频（Audio）/豆包语音/post-v1-audio-voices-clone.json"} operations={[{"path":"/v1/audio/voices/clone","method":"post"}]} />

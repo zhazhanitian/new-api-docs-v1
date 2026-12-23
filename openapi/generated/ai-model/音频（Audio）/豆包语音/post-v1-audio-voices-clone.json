@@ -1,0 +1,95 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "豆包语音音色注册",
+    "version": "1.1.1"
+  },
+  "paths": {
+    "/v1/audio/voices/clone": {
+      "post": {
+        "summary": "注册复刻音色",
+        "description": "上传 10 到 60 秒、不超过 10 MB 的音频样本。audio.data 为 Base64。status 为 2 或 4 后可用于合成。成功响应为 { success, message, data }。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["speaker_id", "audio"],
+                "properties": {
+                  "model": { "type": "string", "default": "doubao-seed-tts-3.0", "description": "用于选择豆包语音渠道，默认 doubao-seed-tts-3.0。" },
+                  "speaker_id": { "type": "string", "description": "使用已有音色 ID 时填写账号下的唯一音色 ID。使用自定义名称时填写固定值 custom_speaker_id。" },
+                  "custom_speaker_id": { "type": "string", "description": "仅后付费音色支持。speaker_id 为 custom_speaker_id 时填写实际名称，例如 StudioVoice_01。同一账号内须唯一，且不能与官方音色重名。" },
+                  "language": { "type": "integer", "default": 0, "description": "复刻语种编号，默认 0（中文）。编号见文档「语种列表」的复刻 language 列。" },
+                  "audio": {
+                    "type": "object",
+                    "required": ["data"],
+                    "description": "录音时长 10 到 60 秒，文件不超过 10 MB。pcm 仅支持 24 kHz 单声道。\n\n| 参数 | 类型 | 取值 | 说明 |\n|---|---|---|---|\n| `data` | string | Base64 | 必填。原始音频字节的 Base64 |\n| `format` | string | `wav` / `mp3` / `ogg` / `m4a` / `aac` / `pcm` | 上传 pcm 或 m4a 时必须填写，其他格式建议填写实际格式 |\n",
+                    "properties": {
+                      "data": { "type": "string", "description": "原始音频字节的 Base64。" },
+                      "format": { "type": "string", "enum": ["wav", "mp3", "ogg", "m4a", "aac", "pcm"], "description": "上传 pcm 或 m4a 时必须填写，其他格式建议填写实际格式。" }
+                    }
+                  },
+                  "extra_params": {
+                    "type": "object",
+                    "description": "复刻、试听及音频处理配置。\n\n| 参数 | 类型 | 取值 | 说明 |\n|---|---|---|---|\n| `prompt_text` | string | | 音源音频对应的转写文本，应与音频内容一致。是否必传见语种列表的 prompt_text 列 |\n| `prosody_boost` | boolean | `true` / `false` | 默认 `false`。开启韵律美化。prompt_text 必传的语种不支持。开启时 language 须与录音语种一致 |\n| `demo_text` | string | 4–300 字 | 试听文本，须与 language 指定的语种一致 |\n| `enable_audio_denoise` | boolean | `true` / `false` | 默认 `false`。开启降噪可能影响声音细节 |\n| `disable_volume_normalization` | boolean | `true` / `false` | 默认 `false`。`false` 启用音量归一化，`true` 关闭后音量更接近样本 |\n",
+                    "properties": {
+                      "prompt_text": { "type": "string", "description": "音源音频对应的转写文本，应与音频内容一致。是否必传见语种列表的 prompt_text 列。" },
+                      "prosody_boost": { "type": "boolean", "description": "默认 false。开启韵律美化。prompt_text 必传的语种不支持。开启时 language 须与录音语种一致。" },
+                      "demo_text": { "type": "string", "description": "试听文本，长度 4 到 300 个字符，须与 language 指定的语种一致。" },
+                      "enable_audio_denoise": { "type": "boolean", "description": "默认 false。开启降噪可能影响声音细节。" },
+                      "disable_volume_normalization": { "type": "boolean", "description": "默认 false。false 启用音量归一化，true 关闭后音量更接近样本。" }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "speaker_id": "custom_speaker_id",
+                "custom_speaker_id": "StudioVoice_01",
+                "audio": { "data": "<base64_audio>", "format": "wav" },
+                "language": 0,
+                "extra_params": { "demo_text": "你好，这是一段试听文本。" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "success 为 true，data 为上游注册结果。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "available_training_times": { "type": "integer", "description": "该音色剩余的复刻次数。" },
+                        "create_time": { "type": "integer", "description": "音色创建时间戳，单位毫秒。" },
+                        "language": { "type": "integer" },
+                        "speaker_id": { "type": "string" },
+                        "status": { "type": "integer", "description": "0 未找到，2 训练成功，4 已激活。2 或 4 可用于合成。" },
+                        "speaker_status": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "model_type": { "type": "integer", "description": "语音合成大模型 3.0 对应 5。" },
+                              "demo_audio": { "type": "string", "description": "训练成功时返回的试听音频 URL，有效期 1 小时。" }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

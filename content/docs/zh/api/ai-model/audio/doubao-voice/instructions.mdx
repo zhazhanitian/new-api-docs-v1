@@ -1,0 +1,9 @@
+---
+title: 表达指令
+---
+
+`voice_settings.instructions` 是自然语言指令数组，官方没有给出封闭枚举。按想要的语气、情绪、方言直接写即可，例如 `["温柔自然"]`。
+
+`dialect_boost` 为 true 时，会依据 `instructions[0]` 增强方言表现。方言也可以直接写在 `language_code` 里，可选代码见 [语种列表](/zh/docs/api/ai-model/audio/doubao-voice/languages)。
+
+需要精确控制某一句的情绪或插入笑声、叹息时，改用 [音频情感标签](/zh/docs/api/ai-model/audio/doubao-voice/inline-tags)，不要自造方括号标签。

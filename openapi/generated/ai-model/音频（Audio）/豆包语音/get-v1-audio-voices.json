@@ -1,0 +1,148 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "豆包语音音色列表",
+    "version": "1.1.1"
+  },
+  "paths": {
+    "/v1/audio/voices": {
+      "get": {
+        "summary": "查询音色",
+        "description": "不传 id 时返回系统音色，包含场景、名称、voice_type、语种、能力、标签、试听时长和试听链接。传入 id 时查询已创建的复刻音色。按自定义名称查询时，id 填固定值 custom_speaker_id，并同时传 custom_speaker_id。成功响应为 { success, message, data }。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" },
+            "description": "复刻音色 ID，对应官方 speaker_id。不传则返回系统音色列表。按自定义名称查询时填固定值 custom_speaker_id。"
+          },
+          {
+            "name": "custom_speaker_id",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" },
+            "description": "仅后付费音色支持。按自定义名称查询时填写注册时使用的名称，同时将 id 设为 custom_speaker_id。"
+          },
+          {
+            "name": "model",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "default": "doubao-seed-tts-3.0" },
+            "description": "用于选择豆包语音渠道，默认 doubao-seed-tts-3.0。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "success 为 true。不传 id 时 data.voices 为系统音色列表；传入 id 时 data 为复刻音色详情。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "available_training_times": { "type": "integer" },
+                        "create_time": { "type": "integer" },
+                        "language": { "type": "integer" },
+                        "speaker_id": { "type": "string" },
+                        "status": { "type": "integer", "description": "0 未找到，2 训练成功，4 已激活。" },
+                        "speaker_status": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "model_type": { "type": "integer" },
+                              "demo_audio": { "type": "string" }
+                            }
+                          }
+                        },
+                        "voices": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "scenes": { "type": "array", "items": { "type": "string" } },
+                              "name": { "type": "string" },
+                              "voice_type": { "type": "string" },
+                              "language": { "type": "string" },
+                              "capabilities": { "type": "array", "items": { "type": "string" } },
+                              "preview_url": { "type": "string" },
+                              "preview_duration": { "type": "string" },
+                              "tags": { "type": "array", "items": { "type": "string" } }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/audio/voices/{id}": {
+      "get": {
+        "summary": "查询复刻音色",
+        "description": "按音色 ID 查询已创建的复刻音色。按自定义名称查询时，路径 id 填固定值 custom_speaker_id，并同时传 query 参数 custom_speaker_id。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "复刻音色 ID，对应官方 speaker_id。"
+          },
+          {
+            "name": "custom_speaker_id",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" },
+            "description": "按自定义名称查询时填写注册时使用的名称。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "success 为 true，data 含 speaker_id、status、剩余次数和试听地址。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "available_training_times": { "type": "integer" },
+                        "create_time": { "type": "integer" },
+                        "language": { "type": "integer" },
+                        "speaker_id": { "type": "string" },
+                        "status": { "type": "integer" },
+                        "speaker_status": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "model_type": { "type": "integer" },
+                              "demo_audio": { "type": "string" }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

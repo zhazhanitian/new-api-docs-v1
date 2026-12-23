@@ -1,0 +1,149 @@
+---
+title: 音频情感标签
+---
+
+在 `text` 中直接写入方括号标签。英文或中文写法都可以。标签本身不会被朗读。SSML 模式下不能使用这些标签。`enable_inline_tag` 默认为 true。
+
+本平台走单向流式合成。`voice_settings.fidelity_boost` 为 false 时支持全部 82 个标签；为 true 或未传时，官方默认 true，只支持 36 个闭集标签。超出范围的标签不会生效。
+
+## fidelity_boost 为 false：82 个标签
+
+### 情绪和基础属性
+
+| 英文标签 | 中文标签 |
+| --- | --- |
+| `[happy]` | `[开心]` |
+| `[excited]` | `[兴奋]` |
+| `[bored]` | `[无聊]` |
+| `[sad]` | `[伤心]` |
+| `[distressed]` | `[心理痛苦]` |
+| `[angry]` | `[生气]` |
+| `[nervous]` | `[紧张]` |
+| `[fearful]` | `[恐惧]` |
+| `[panicked]` | `[恐慌]` |
+| `[surprised]` | `[惊讶]` |
+| `[disgusted]` | `[厌恶]` |
+| `[curious]` | `[好奇]` |
+| `[puzzled]` | `[疑惑]` |
+| `[confident]` | `[自信]` |
+| `[commanding]` | `[命令]` |
+| `[pleading]` | `[恳求]` |
+| `[reassuring]` | `[安抚]` |
+| `[sarcastic]` | `[讽刺]` |
+| `[laughing]` | `[边笑边说]` |
+| `[crying]` | `[边哭边说]` |
+| `[disappointed]` | `[失望]` |
+| `[hopeless]` | `[无望]` |
+| `[desperate]` | `[急切无助]` |
+| `[frustrated]` | `[挫败]` |
+| `[worried]` | `[担心]` |
+| `[embarrassed]` | `[尴尬]` |
+| `[guilty]` | `[愧疚]` |
+| `[thoughtful]` | `[若有所思]` |
+| `[indifferent]` | `[冷漠]` |
+| `[very low pitch]` | `[音高很低]` |
+| `[low pitch]` | `[音高低]` |
+| `[high pitch]` | `[音高高]` |
+| `[very high pitch]` | `[音高很高]` |
+| `[very slow]` | `[语速很慢]` |
+| `[slow]` | `[慢速]` |
+| `[fast]` | `[快速]` |
+| `[very fast]` | `[语速很快]` |
+| `[very quiet]` | `[极低音量]` |
+| `[quiet]` | `[低音量]` |
+| `[loud]` | `[高音量]` |
+| `[very loud]` | `[极高音量]` |
+| `[whispering]` | `[耳语]` |
+| `[soft]` | `[轻柔发声]` |
+| `[shouting]` | `[大喊]` |
+| `[muttering]` | `[咕哝]` |
+| `[weak]` | `[无力]` |
+| `[tired]` | `[疲惫]` |
+| `[in pain]` | `[疼痛中说话]` |
+| `[panting]` | `[边喘气边说]` |
+| `[trembling]` | `[声音颤抖]` |
+| `[stammering]` | `[结巴]` |
+| `[sympathetic]` | `[同情]` |
+| `[serious]` | `[严肃]` |
+| `[hurried]` | `[急促]` |
+
+### 副语言
+
+| 英文标签 | 中文标签 |
+| --- | --- |
+| `[laughs]` | `[笑声]` |
+| `[chuckles]` | `[轻笑]` |
+| `[giggles]` | `[咯咯笑]` |
+| `[whimpers]` | `[呜咽]` |
+| `[cries]` | `[哭声]` |
+| `[sobs]` | `[抽泣]` |
+| `[wails]` | `[嚎哭]` |
+| `[screams]` | `[尖叫]` |
+| `[scoffs]` | `[轻蔑哼声]` |
+| `[inhales]` | `[吸气]` |
+| `[inhales deeply]` | `[深吸气]` |
+| `[gasps]` | `[倒吸气]` |
+| `[exhales]` | `[呼气]` |
+| `[exhales sharply]` | `[急促呼气]` |
+| `[sighs]` | `[叹气]` |
+| `[pants]` | `[喘息]` |
+| `[wheezing]` | `[喘鸣]` |
+| `[clears throat]` | `[清嗓]` |
+| `[coughs]` | `[咳嗽]` |
+| `[grunts]` | `[闷哼]` |
+| `[groans]` | `[呻吟]` |
+| `[sniffs]` | `[抽鼻子]` |
+| `[sneezes]` | `[打喷嚏]` |
+| `[smacks lips]` | `[咂嘴]` |
+| `[clicks tongue]` | `[啧舌]` |
+| `[yawns]` | `[打哈欠]` |
+| `[laughing hysterically]` | `[失控狂笑]` |
+| `[swallows]` | `[吞咽]` |
+
+## fidelity_boost 为 true：36 个标签
+
+### 情绪和基础属性
+
+| 英文标签 | 中文标签 |
+| --- | --- |
+| `[happy]` | `[开心]` |
+| `[excited]` | `[兴奋]` |
+| `[sad]` | `[伤心]` |
+| `[angry]` | `[生气]` |
+| `[nervous]` | `[紧张]` |
+| `[fearful]` | `[害怕]` |
+| `[panicked]` | `[惊慌]` |
+| `[surprised]` | `[惊讶]` |
+| `[disgusted]` | `[厌恶]` |
+| `[desperate]` | `[急切]` |
+| `[frustrated]` | `[懊恼]` |
+| `[sarcastic]` | `[讽刺]` |
+| `[stammering]` | `[结巴]` |
+| `[whispering]` | `[耳语]` |
+| `[shouting]` | `[大喊]` |
+| `[muttering]` | `[嘟囔]` |
+| `[tired]` | `[疲惫]` |
+| `[crying]` | `[哭着说]` |
+| `[trembling]` | `[声音发抖]` |
+
+### 副语言
+
+| 英文标签 | 中文标签 |
+| --- | --- |
+| `[laughs]` | `[笑声]` |
+| `[chuckles]` | `[轻笑]` |
+| `[giggles]` | `[咯咯笑]` |
+| `[sobs]` | `[抽泣]` |
+| `[scoffs]` | `[嗤笑]` |
+| `[inhales deeply]` | `[深吸气]` |
+| `[gasps]` | `[倒吸气]` |
+| `[exhales sharply]` | `[急呼气]` |
+| `[sighs]` | `[叹气]` |
+| `[pants]` | `[急喘]` |
+| `[wheezing]` | `[喘鸣声]` |
+| `[clears throat]` | `[清嗓子]` |
+| `[coughs]` | `[咳嗽声]` |
+| `[groans]` | `[痛哼]` |
+| `[sniffs]` | `[吸鼻子]` |
+| `[sneezes]` | `[喷嚏声]` |
+| `[yawns]` | `[打哈欠]` |
