@@ -5,11 +5,25 @@
     "version": "1.1.1",
     "description": "使用 doubao-seed-tts-3.0 把文本合成为音频。voice 填系统音色或已激活的复刻音色 ID。"
   },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "使用 Bearer Token 认证。\n格式: `Authorization: Bearer sk-xxxxxx`\n"
+      }
+    }
+  },
   "paths": {
     "/v1/audio/speech": {
       "post": {
         "summary": "豆包语音合成 3.0",
-        "description": "默认直接返回音频字节。enable_subtitle 为 true 时返回 JSONL，包含 audio 和 alignment 事件。text 与 ssml 二选一，text 最长 10000 字。计费按 text 或 ssml 的字符数。model_id 由网关按 model 固定为 doubao-seed-tts-3.0。未列出的字段会被忽略。",
+        "description": "默认直接返回音频字节。enable_subtitle 为 true 时返回 JSONL，包含 audio 和 alignment 事件。text 与 ssml 二选一，text 最长 10000 字。计费按 text 或 ssml 的计费字符：汉字（包括日文汉字）每个计 2，其余字符每个计 1。model_id 由网关按 model 固定为 doubao-seed-tts-3.0。未列出的字段会被忽略。",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {

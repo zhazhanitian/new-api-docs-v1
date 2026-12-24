@@ -4,11 +4,25 @@
     "title": "豆包语音音色列表",
     "version": "1.1.1"
   },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "使用 Bearer Token 认证。\n格式: `Authorization: Bearer sk-xxxxxx`\n"
+      }
+    }
+  },
   "paths": {
     "/v1/audio/voices": {
       "get": {
         "summary": "查询音色",
         "description": "不传 id 时返回系统音色，包含场景、名称、voice_type、语种、能力、标签、试听时长和试听链接。传入 id 时查询已创建的复刻音色。按自定义名称查询时，id 填固定值 custom_speaker_id，并同时传 custom_speaker_id。成功响应为 { success, message, data }。",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -90,6 +104,11 @@
       "get": {
         "summary": "查询复刻音色",
         "description": "按音色 ID 查询已创建的复刻音色。按自定义名称查询时，路径 id 填固定值 custom_speaker_id，并同时传 query 参数 custom_speaker_id。",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
