@@ -4,11 +4,25 @@
     "title": "豆包语音音色注册",
     "version": "1.1.1"
   },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "使用 Bearer Token 认证。\n格式: `Authorization: Bearer sk-xxxxxx`\n"
+      }
+    }
+  },
   "paths": {
     "/v1/audio/voices/clone": {
       "post": {
         "summary": "注册复刻音色",
         "description": "上传 10 到 60 秒、不超过 10 MB 的音频样本。audio.data 为 Base64。status 为 2 或 4 后可用于合成。成功响应为 { success, message, data }。",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {

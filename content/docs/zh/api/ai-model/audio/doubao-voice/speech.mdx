@@ -5,7 +5,16 @@ full: true
 
 模型名 `doubao-seed-tts-3.0`。`voice` 填系统音色或已激活的复刻音色。正文用 `text` 或 `ssml`。默认返回音频字节。`enable_subtitle` 为 true 时返回 JSONL，其中包含字幕时间戳。
 
-按 `text` 或 `ssml` 的字符计费，售价 1.47 元/万字符。
+按 `text` 或 `ssml` 的计费字符扣费，售价 1.47 元/万字符。
+
+- 汉字（包括日文汉字）每个计 2 个字符。
+- 英文字母、希腊字母、日文平假名和片假名每个计 1 个字符。标点符号、特殊符号、空格和回车也各计 1 个字符。
+- SSML 标签按普通字符计费。
+
+计算示例：
+
+- `你好，world!` 中，2 个汉字计 4 个字符，加上 5 个英文字母和 2 个标点，共 11 个计费字符。
+- `日本のアニメ` 中，汉字 `日本` 计 4 个字符，假名 `のアニメ` 计 4 个字符，共 8 个计费字符。
 
 可选值见：[系统音色](/zh/docs/api/ai-model/audio/doubao-voice/system-voices)、[语种列表](/zh/docs/api/ai-model/audio/doubao-voice/languages)、[表达指令](/zh/docs/api/ai-model/audio/doubao-voice/instructions)、[音频情感标签](/zh/docs/api/ai-model/audio/doubao-voice/inline-tags)。
 
