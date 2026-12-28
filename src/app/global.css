@@ -81,3 +81,22 @@ body {
   margin-top: 0;
   margin-bottom: 0;
 }
+
+.docs-wide-table {
+  overflow-x: auto;
+  margin-top: 2em;
+  margin-bottom: 2em;
+}
+
+.docs-wide-table table {
+  width: max-content;
+  min-width: 100%;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.docs-wide-table th,
+.docs-wide-table td {
+  white-space: nowrap;
+  vertical-align: middle;
+}
