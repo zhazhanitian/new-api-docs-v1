@@ -1,0 +1,330 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "混元 3D 生成",
+    "version": "1.0.0",
+    "description": "提交混元 3D 生成任务。本页只放混元系列模型说明。\n\n通过 `model` 指定模型，其余 3D 参数统一放入 `metadata`。提交成功后立即返回任务 ID，可通过 `GET /v1/3d/generations/{task_id}` 查询任务状态、结果文件、用量和实际扣费。\n"
+  },
+  "tags": [
+    {
+      "name": "3D（3D Models）"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "使用 Bearer Token 认证。\n格式: `Authorization: Bearer sk-xxxxxx`\n"
+      }
+    }
+  },
+  "paths": {
+    "/v1/3d/generations": {
+      "post": {
+        "tags": [
+          "3D（3D Models）"
+        ],
+        "summary": "混元 3D 生成",
+        "description": "提交混元 3D 生成任务。本页只放混元系列模型说明。\n\n### 输入图片\n\n主图不传 `view`；多视角图传 `view`。Polygen 只使用第一张 HTTP URL。",
+        "operationId": "create3DGeneration",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "model"
+                ],
+                "description": "3D 任务提交请求。`model` 位于顶层，其余字段放入 `metadata`。",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "模型 ID。\n\n| 模型 ID | 能力 |\n|---|---|\n| `hy-3d-3.6` | 文生 3D / 图生 3D / 多视角 |\n| `hy-3d-3.6-flash` | 文生 3D / 图生 3D / 多视角 |\n| `hy-3d-express` | 文生 3D / 图生 3D（极速） |\n| `hy-3d-polygen-image` | 图生低模 |\n| `hy-3d-polygen-image-3.0` | 图生低模 |\n| `hy-3d-polygen-flash-image-3.0` | 图生低模（极速） |\n| `miora-3d-t1` | 文生 3D / 图生 3D |\n| `miora-3d-1.2` | 文生 3D / 图生 3D |\n",
+                    "examples": [
+                      "hy-3d-3.6",
+                      "hy-3d-3.6-flash",
+                      "hy-3d-express",
+                      "hy-3d-polygen-image",
+                      "hy-3d-polygen-image-3.0",
+                      "hy-3d-polygen-flash-image-3.0",
+                      "miora-3d-t1",
+                      "miora-3d-1.2"
+                    ]
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "description": "3D 模型参数。先根据 `model` 找到对应小节，再按该模型的输入组合传入 `metadata`。下面每个示例都是完整请求体，可以直接作为调试起点。\n\n\n### hy-3d-3.6\n\n文生、图生、多视角都走同一个模型 ID。`prompt` 和图片不能同时传。多视角时主图作为正视图，其余图片必须带 `view`。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `prompt` | string | 文生 3D，最长 1024 个 UTF-8 字符。 |\n| `images` | array | 图生 / 多视角。主图不传 `view`；其余视角图传 `view`。 |\n| `geometry_only` | boolean | `true` 时生成白模，对应上游 `generate_type=Geometry`。 |\n| `face_count` | integer | 目标面数，[1000,2000000]。 |\n| `enable_pbr` | boolean | 是否生成 PBR，默认 false。白模时不生效。 |\n| `file_format` | string | 额外导出格式：`OBJ` / `GLB` / `STL` / `FBX` / `USDZ`。 |\n| `style` | string | 仅文生可用：`qinghuaci` / `china_style` / `sculpture` / `cartoon` / `cyberpunk`。 |\n| `tex_res` | string | 贴图分辨率：`2k` / `4k` / `8k`，默认 `4k`。 |\n\n图生请求：\n\n```json\n{\n  \"model\": \"hy-3d-3.6\",\n  \"metadata\": {\n    \"images\": [{\"url\": \"https://example.com/front.png\"}],\n    \"enable_pbr\": true\n  }\n}\n```\n\n---\n\n### hy-3d-3.6-flash\n\n`prompt`、单图、多视图三者互斥。多视图时把正视图也放进 `images`，并给每张图传 `view`。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `prompt` | string | 文生 3D。 |\n| `images` | array | 单图不传 `view`；多视图每张都传 `view`，且必须包含 `front`。 |\n| `geometry_only` | boolean | `true` 时生成白模。 |\n| `face_count` | integer | 目标面数，[1000,2000000]。 |\n| `enable_pbr` | boolean | 是否生成 PBR。 |\n| `file_format` | string | 额外导出格式。 |\n| `tex_res` | string | 贴图分辨率：`2k` / `4k`，默认 `4k`。 |\n\n---\n\n### hy-3d-express\n\n文生和图生二选一。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `prompt` | string | 文生 3D。 |\n| `images` | array | 只使用第一张。 |\n| `enable_pbr` | boolean | 是否开启 PBR。 |\n| `geometry_only` | boolean | 对应上游 `enable_geometry`。 |\n| `file_format` | string | `OBJ` / `GLB` / `STL` / `USDZ` / `FBX` / `MP4`。 |\n\n---\n\n### hy-3d-polygen-image / hy-3d-polygen-image-3.0 / hy-3d-polygen-flash-image-3.0\n\n图生低模，必须传 HTTP 图片 URL。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `images` | array | 必填，只使用第一张 HTTP URL。 |\n| `face_count` | integer | 映射为上游 `num_of_faces`。`hy-3d-polygen-image` 范围 100-20000；3.0 / flash 范围 100-60000。 |\n| `polygon_type` | string | `triangle` / `quadrilateral`。 |\n\n---\n\n### miora-3d-t1 / miora-3d-1.2\n\n文生或图生 3D。控制台示例以 `image_url` 为主，平台同时接受 `prompt`。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `prompt` | string | 文生输入。有图片时优先使用图片。 |\n| `images` | array | 图生输入。 |\n| `geometry_only` | boolean | 白模。 |\n| `face_count` | integer | 目标面数。 |\n| `enable_pbr` | boolean | 是否生成 PBR。 |\n| `file_format` | string | 输出格式。 |\n\n---\n\n### images 结构\n\n`images` 是图片数组，每项至少包含 `url`。普通单图不要传 `view`；多视角图片才传 `view`。\n\n```json\n[{\"url\":\"https://example.com/front.png\"}]\n```\n\n```json\n[{\"url\":\"https://example.com/front.png\"},{\"url\":\"https://example.com/left.png\",\"view\":\"left\"}]\n```",
+                    "additionalProperties": true,
+                    "properties": {
+                      "prompt": {
+                        "type": "string",
+                        "description": "文生输入。`hy-3d-3.6` 最长 1024 个 UTF-8 字符。与图片的互斥规则以各模型小节为准。",
+                        "examples": [
+                          "A cute robot character with clean topology"
+                        ]
+                      },
+                      "images": {
+                        "type": "array",
+                        "description": "图生 / 多视角输入。主图不传 `view`；其余视角图传 `view`。Polygen 只使用第一张 HTTP URL。`hy-3d-express` 只使用第一张。",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "url"
+                          ],
+                          "properties": {
+                            "url": {
+                              "type": "string",
+                              "description": "图片 URL 或 data URI Base64。"
+                            },
+                            "view": {
+                              "type": "string",
+                              "enum": [
+                                "front",
+                                "back",
+                                "left",
+                                "right",
+                                "top",
+                                "bottom",
+                                "left_front",
+                                "right_front"
+                              ],
+                              "description": "图片视角，用于多视角输入场景。"
+                            }
+                          },
+                          "x-apifox-orders": [
+                            "url",
+                            "view"
+                          ]
+                        }
+                      },
+                      "file_format": {
+                        "type": "string",
+                        "description": "输出格式。`hy-3d-3.6`：`OBJ` / `GLB` / `STL` / `FBX` / `USDZ`；`hy-3d-express`：`OBJ` / `GLB` / `STL` / `USDZ` / `FBX` / `MP4`。",
+                        "examples": [
+                          "glb",
+                          "fbx",
+                          "mp4"
+                        ]
+                      },
+                      "enable_pbr": {
+                        "type": "boolean",
+                        "description": "是否生成 PBR。白模时不生效。"
+                      },
+                      "geometry_only": {
+                        "type": "boolean",
+                        "description": "`true` 时生成白模。`hy-3d-3.6` 对应上游 `generate_type=Geometry`；`hy-3d-express` 对应 `enable_geometry`。"
+                      },
+                      "face_count": {
+                        "type": "integer",
+                        "description": "目标面数。`hy-3d-3.6` / `hy-3d-3.6-flash`：[1000,2000000]；`hy-3d-polygen-image`：[100,20000]；`hy-3d-polygen-image-3.0` / `hy-3d-polygen-flash-image-3.0`：[100,60000]。"
+                      },
+                      "polygon_type": {
+                        "type": "string",
+                        "enum": [
+                          "triangle",
+                          "quadrilateral"
+                        ],
+                        "description": "Polygen 多边形类型：`triangle` / `quadrilateral`。"
+                      },
+                      "style": {
+                        "type": "string",
+                        "enum": [
+                          "qinghuaci",
+                          "china_style",
+                          "sculpture",
+                          "cartoon",
+                          "cyberpunk"
+                        ],
+                        "description": "文生风格，仅 `hy-3d-3.6` 支持。"
+                      },
+                      "tex_res": {
+                        "type": "string",
+                        "description": "贴图分辨率。`hy-3d-3.6`：`2k` / `4k` / `8k`，默认 `4k`；`hy-3d-3.6-flash`：`2k` / `4k`，默认 `4k`。"
+                      }
+                    },
+                    "x-apifox-orders": [
+                      "prompt",
+                      "images",
+                      "file_format",
+                      "enable_pbr",
+                      "geometry_only",
+                      "face_count",
+                      "polygon_type",
+                      "style",
+                      "tex_res"
+                    ]
+                  }
+                },
+                "x-apifox-orders": [
+                  "model",
+                  "metadata"
+                ]
+              },
+              "examples": {
+                "hy-3d-3.6-image": {
+                  "summary": "hy-3d-3.6 图生 3D",
+                  "value": {
+                    "model": "hy-3d-3.6",
+                    "metadata": {
+                      "images": [
+                        {
+                          "url": "https://example.com/front.png"
+                        }
+                      ],
+                      "enable_pbr": true
+                    }
+                  }
+                },
+                "hy-3d-polygen-flash": {
+                  "summary": "hy-3d-polygen-flash-image-3.0 图生低模",
+                  "value": {
+                    "model": "hy-3d-polygen-flash-image-3.0",
+                    "metadata": {
+                      "images": [
+                        {
+                          "url": "https://example.com/object.png"
+                        }
+                      ],
+                      "face_count": 8000
+                    }
+                  }
+                },
+                "miora-3d-t1-image": {
+                  "summary": "miora-3d-t1 图生 3D",
+                  "value": {
+                    "model": "miora-3d-t1",
+                    "metadata": {
+                      "images": [
+                        {
+                          "url": "https://example.com/object.png"
+                        }
+                      ],
+                      "enable_pbr": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "任务提交成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "3D 任务提交响应",
+                  "properties": {
+                    "task_id": {
+                      "type": "string",
+                      "description": "任务 ID，用于后续通过 `GET /v1/3d/generations/{task_id}` 查询状态。",
+                      "examples": [
+                        "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "QUEUED"
+                      ],
+                      "description": "任务初始状态，提交成功后进入队列。",
+                      "examples": [
+                        "QUEUED"
+                      ]
+                    },
+                    "object": {
+                      "type": "string",
+                      "enum": [
+                        "3d.generation"
+                      ],
+                      "description": "对象类型。",
+                      "examples": [
+                        "3d.generation"
+                      ]
+                    },
+                    "model": {
+                      "type": "string",
+                      "description": "提交时使用的模型 ID。",
+                      "examples": [
+                        "hy-3d-3.6"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "task_id",
+                    "status",
+                    "object",
+                    "model"
+                  ],
+                  "x-apifox-orders": [
+                    "task_id",
+                    "status",
+                    "object",
+                    "model"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "description": "错误信息"
+                        },
+                        "type": {
+                          "type": "string",
+                          "description": "错误类型"
+                        },
+                        "param": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "相关参数"
+                        },
+                        "code": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "错误代码"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "message",
+                        "type",
+                        "param",
+                        "code"
+                      ]
+                    }
+                  },
+                  "x-apifox-orders": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "豆包 3D 生成",
+    "version": "1.0.0",
+    "description": "提交豆包 Seed3D 图生 3D 任务。本页只放豆包系列模型说明。\n\n通过 `model` 指定模型，其余 3D 参数统一放入 `metadata`。提交成功后立即返回任务 ID，可通过 `GET /v1/3d/generations/{task_id}` 查询任务状态、结果文件、用量和实际扣费。\n"
+  },
+  "tags": [
+    {
+      "name": "3D（3D Models）"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "使用 Bearer Token 认证。\n格式: `Authorization: Bearer sk-xxxxxx`\n"
+      }
+    }
+  },
+  "paths": {
+    "/v1/3d/generations": {
+      "post": {
+        "tags": [
+          "3D（3D Models）"
+        ],
+        "summary": "豆包 3D 生成",
+        "description": "提交豆包 Seed3D 图生 3D 任务。本页只放豆包系列模型说明。\n\n### 输入图片\n\n`images` 传 1 张图片，支持 HTTP URL 或 data URI Base64。",
+        "operationId": "create3DGeneration",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "model"
+                ],
+                "description": "3D 任务提交请求。`model` 位于顶层，其余字段放入 `metadata`。",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "模型 ID。\n\n| 模型 ID | 能力 |\n|---|---|\n| `doubao-seed3d-2-0-260328` | 图生 3D |\n",
+                    "examples": [
+                      "doubao-seed3d-2-0-260328"
+                    ]
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "description": "3D 模型参数。下面每个示例都是完整请求体，可以直接作为调试起点。\n\n图生 3D，只需要一张图片。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `images` | array | 必填，传 1 张图片：`[{\"url\":\"https://example.com/object.png\"}]`。支持 HTTP URL 或 data URI Base64。图片要求：像素 < 4096×4096，大小 ≤ 10MB，宽高比在 (0.4, 2.5) 之间，格式 jpg/jpeg/png/webp/bmp。|\n| `file_format` | string | 输出格式：`glb` / `obj` / `usd` / `usdz`，默认 `glb`。|\n| `quality_level` | string | 质量档位：`high` / `medium` / `low`；对应 high=1M、medium=500k（默认）、low=100k。|\n\n最小请求：\n\n```json\n{\n  \"model\": \"doubao-seed3d-2-0-260328\",\n  \"metadata\": {\n    \"images\": [{\"url\": \"https://example.com/object.png\"}],\n    \"file_format\": \"glb\",\n    \"quality_level\": \"medium\"\n  }\n}\n```\n\n---\n\n### images 结构\n\n`images` 是图片数组，每项至少包含 `url`。普通单图不要传 `view`；多视角图片才传 `view`。\n\n```json\n[{\"url\":\"https://example.com/front.png\"}]\n```\n\n```json\n[{\"url\":\"https://example.com/front.png\"},{\"url\":\"https://example.com/left.png\",\"view\":\"left\"}]\n```",
+                    "additionalProperties": true,
+                    "properties": {
+                      "images": {
+                        "type": "array",
+                        "description": "必填，传 1 张图片。支持 HTTP URL 或 data URI Base64。像素 < 4096×4096，大小 ≤ 10MB，宽高比在 (0.4, 2.5) 之间，格式 jpg/jpeg/png/webp/bmp。",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "url"
+                          ],
+                          "properties": {
+                            "url": {
+                              "type": "string",
+                              "description": "图片 URL 或 data URI Base64。"
+                            },
+                            "view": {
+                              "type": "string",
+                              "enum": [
+                                "front",
+                                "back",
+                                "left",
+                                "right",
+                                "top",
+                                "bottom",
+                                "left_front",
+                                "right_front"
+                              ],
+                              "description": "图片视角，用于多视角输入场景。"
+                            }
+                          },
+                          "x-apifox-orders": [
+                            "url",
+                            "view"
+                          ]
+                        }
+                      },
+                      "file_format": {
+                        "type": "string",
+                        "description": "输出格式：`glb` / `obj` / `usd` / `usdz`，默认 `glb`。",
+                        "examples": [
+                          "glb",
+                          "fbx",
+                          "mp4"
+                        ]
+                      },
+                      "quality_level": {
+                        "type": "string",
+                        "enum": [
+                          "high",
+                          "medium",
+                          "low"
+                        ],
+                        "description": "质量档位：`high` / `medium` / `low`；对应 high=1M、medium=500k（默认）、low=100k。"
+                      }
+                    },
+                    "x-apifox-orders": [
+                      "images",
+                      "file_format",
+                      "quality_level"
+                    ]
+                  }
+                },
+                "x-apifox-orders": [
+                  "model",
+                  "metadata"
+                ]
+              },
+              "examples": {
+                "doubao-seed3d-image": {
+                  "summary": "Seed3D 2.0 图生 3D",
+                  "value": {
+                    "model": "doubao-seed3d-2-0-260328",
+                    "metadata": {
+                      "images": [
+                        {
+                          "url": "https://example.com/object.png"
+                        }
+                      ],
+                      "file_format": "glb",
+                      "quality_level": "medium"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "任务提交成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "3D 任务提交响应",
+                  "properties": {
+                    "task_id": {
+                      "type": "string",
+                      "description": "任务 ID，用于后续通过 `GET /v1/3d/generations/{task_id}` 查询状态。",
+                      "examples": [
+                        "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "QUEUED"
+                      ],
+                      "description": "任务初始状态，提交成功后进入队列。",
+                      "examples": [
+                        "QUEUED"
+                      ]
+                    },
+                    "object": {
+                      "type": "string",
+                      "enum": [
+                        "3d.generation"
+                      ],
+                      "description": "对象类型。",
+                      "examples": [
+                        "3d.generation"
+                      ]
+                    },
+                    "model": {
+                      "type": "string",
+                      "description": "提交时使用的模型 ID。",
+                      "examples": [
+                        "doubao-seed3d-2-0-260328"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "task_id",
+                    "status",
+                    "object",
+                    "model"
+                  ],
+                  "x-apifox-orders": [
+                    "task_id",
+                    "status",
+                    "object",
+                    "model"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "description": "错误信息"
+                        },
+                        "type": {
+                          "type": "string",
+                          "description": "错误类型"
+                        },
+                        "param": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "相关参数"
+                        },
+                        "code": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "错误代码"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "message",
+                        "type",
+                        "param",
+                        "code"
+                      ]
+                    }
+                  },
+                  "x-apifox-orders": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

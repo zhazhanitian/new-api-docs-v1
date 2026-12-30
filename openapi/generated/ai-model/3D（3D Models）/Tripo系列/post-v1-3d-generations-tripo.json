@@ -1,0 +1,280 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tripo 3D 生成",
+    "version": "1.0.0",
+    "description": "提交 Tripo 3D 文生或图生任务。本页只放 Tripo 系列模型说明。\n\n通过 `model` 指定模型，其余 3D 参数统一放入 `metadata`。提交成功后立即返回任务 ID，可通过 `GET /v1/3d/generations/{task_id}` 查询任务状态、结果文件、用量和实际扣费。\n"
+  },
+  "tags": [
+    {
+      "name": "3D（3D Models）"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "使用 Bearer Token 认证。\n格式: `Authorization: Bearer sk-xxxxxx`\n"
+      }
+    }
+  },
+  "paths": {
+    "/v1/3d/generations": {
+      "post": {
+        "tags": [
+          "3D（3D Models）"
+        ],
+        "summary": "Tripo 3D 生成",
+        "description": "提交 Tripo 3D 文生或图生任务。本页只放 Tripo 系列模型说明。\n\n### 输入图片\n\n单图不传 `view`；多视图使用 `front` / `back` / `left` / `right`，且必须有正视图。",
+        "operationId": "create3DGeneration",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "model"
+                ],
+                "description": "3D 任务提交请求。`model` 位于顶层，其余字段放入 `metadata`。",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "模型 ID。\n\n| 模型 ID | 能力 |\n|---|---|\n| `tripo-3d-3.5` | 文生 3D / 图生 3D / 多视图 |\n| `tripo-3d-3.1` | 文生 3D / 图生 3D / 多视图 |\n| `tripo-3d-p1` | 文生 3D / 图生 3D / 多视图 |\n| `tripo-3d-p2` | 文生 3D / 图生 3D / 多视图 |\n",
+                    "examples": [
+                      "tripo-3d-3.5",
+                      "tripo-3d-3.1",
+                      "tripo-3d-p1",
+                      "tripo-3d-p2"
+                    ]
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "description": "3D 模型参数。下面每个示例都是完整请求体，可以直接作为调试起点。\n\n`prompt` 和图片二选一。单图不传 `view`；多视图使用 `front` / `back` / `left` / `right`，且必须有正视图。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `prompt` | string | 文生 3D。 |\n| `images` | array | 单图或多视图。 |\n| `face_count` | integer | 映射为上游 `face_limit`。 |\n| `geometry_only` | boolean | `true` 时关闭贴图和 PBR。 |\n| `enable_pbr` | boolean | 映射为上游 `pbr`。 |\n| `polygon_type` / `mesh_mode` | string | `quadrilateral` 或 `quad` 时开启四边面。 |\n| `seed` | integer | 映射为上游 `model_seed`。 |\n\n其余 Tripo 官方字段可直接放在 `metadata` 中透传，例如 `texture_quality`、`geometry_quality`、`generate_parts`。\n\n---\n\n### images 结构\n\n`images` 是图片数组，每项至少包含 `url`。普通单图不要传 `view`；多视角图片才传 `view`。\n\n```json\n[{\"url\":\"https://example.com/front.png\"}]\n```\n\n```json\n[{\"url\":\"https://example.com/front.png\"},{\"url\":\"https://example.com/left.png\",\"view\":\"left\"}]\n```",
+                    "additionalProperties": true,
+                    "properties": {
+                      "prompt": {
+                        "type": "string",
+                        "description": "文生 3D。与 `images` 二选一。",
+                        "examples": [
+                          "A cute robot character with clean topology"
+                        ]
+                      },
+                      "images": {
+                        "type": "array",
+                        "description": "单图或多视图。单图不传 `view`；多视图使用 `front` / `back` / `left` / `right`，且必须有正视图。",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "url"
+                          ],
+                          "properties": {
+                            "url": {
+                              "type": "string",
+                              "description": "图片 URL 或 data URI Base64。"
+                            },
+                            "view": {
+                              "type": "string",
+                              "enum": [
+                                "front",
+                                "back",
+                                "left",
+                                "right",
+                                "top",
+                                "bottom",
+                                "left_front",
+                                "right_front"
+                              ],
+                              "description": "图片视角，用于多视角输入场景。"
+                            }
+                          },
+                          "x-apifox-orders": [
+                            "url",
+                            "view"
+                          ]
+                        }
+                      },
+                      "face_count": {
+                        "type": "integer",
+                        "description": "目标面数，映射为上游 `face_limit`。`tripo-3d-p1` 范围 [50,20000]。"
+                      },
+                      "geometry_only": {
+                        "type": "boolean",
+                        "description": "`true` 时关闭贴图和 PBR。"
+                      },
+                      "enable_pbr": {
+                        "type": "boolean",
+                        "description": "映射为上游 `pbr`。"
+                      },
+                      "polygon_type": {
+                        "type": "string",
+                        "enum": [
+                          "triangle",
+                          "quadrilateral"
+                        ],
+                        "description": "`quadrilateral` 时开启四边面。"
+                      },
+                      "mesh_mode": {
+                        "type": "string",
+                        "enum": [
+                          "raw",
+                          "quad"
+                        ],
+                        "description": "`quad` 时开启四边面。"
+                      },
+                      "seed": {
+                        "type": "integer",
+                        "description": "随机种子，映射为上游 `model_seed`。"
+                      }
+                    },
+                    "x-apifox-orders": [
+                      "prompt",
+                      "images",
+                      "face_count",
+                      "geometry_only",
+                      "enable_pbr",
+                      "polygon_type",
+                      "mesh_mode",
+                      "seed"
+                    ]
+                  }
+                },
+                "x-apifox-orders": [
+                  "model",
+                  "metadata"
+                ]
+              },
+              "examples": {
+                "tripo-3d-3.1-text": {
+                  "summary": "tripo-3d-3.1 文生 3D",
+                  "value": {
+                    "model": "tripo-3d-3.1",
+                    "metadata": {
+                      "prompt": "一只可爱的小猫"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "任务提交成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "3D 任务提交响应",
+                  "properties": {
+                    "task_id": {
+                      "type": "string",
+                      "description": "任务 ID，用于后续通过 `GET /v1/3d/generations/{task_id}` 查询状态。",
+                      "examples": [
+                        "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "QUEUED"
+                      ],
+                      "description": "任务初始状态，提交成功后进入队列。",
+                      "examples": [
+                        "QUEUED"
+                      ]
+                    },
+                    "object": {
+                      "type": "string",
+                      "enum": [
+                        "3d.generation"
+                      ],
+                      "description": "对象类型。",
+                      "examples": [
+                        "3d.generation"
+                      ]
+                    },
+                    "model": {
+                      "type": "string",
+                      "description": "提交时使用的模型 ID。",
+                      "examples": [
+                        "tripo-3d-3.1"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "task_id",
+                    "status",
+                    "object",
+                    "model"
+                  ],
+                  "x-apifox-orders": [
+                    "task_id",
+                    "status",
+                    "object",
+                    "model"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "description": "错误信息"
+                        },
+                        "type": {
+                          "type": "string",
+                          "description": "错误类型"
+                        },
+                        "param": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "相关参数"
+                        },
+                        "code": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "错误代码"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "message",
+                        "type",
+                        "param",
+                        "code"
+                      ]
+                    }
+                  },
+                  "x-apifox-orders": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
