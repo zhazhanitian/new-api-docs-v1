@@ -1,0 +1,306 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Rodin 3D 生成",
+    "version": "1.0.0",
+    "description": "提交 Rodin Gen-2.5 文生或图生 3D 任务。本页只放 Rodin 系列模型说明。\n\n通过 `model` 指定模型，其余 3D 参数统一放入 `metadata`。提交成功后立即返回任务 ID，可通过 `GET /v1/3d/generations/{task_id}` 查询任务状态、结果文件、用量和实际扣费。\n"
+  },
+  "tags": [
+    {
+      "name": "3D（3D Models）"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "使用 Bearer Token 认证。\n格式: `Authorization: Bearer sk-xxxxxx`\n"
+      }
+    }
+  },
+  "paths": {
+    "/v1/3d/generations": {
+      "post": {
+        "tags": [
+          "3D（3D Models）"
+        ],
+        "summary": "Rodin 3D 生成",
+        "description": "提交 Rodin Gen-2.5 文生或图生 3D 任务。本页只放 Rodin 系列模型说明。\n\n### 输入图片\n\n图生最多 5 张 HTTP URL。未传 `tier` 时默认 `Gen-2.5-Medium`。",
+        "operationId": "create3DGeneration",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "model"
+                ],
+                "description": "3D 任务提交请求。`model` 位于顶层，其余字段放入 `metadata`。",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "模型 ID。\n\n| 模型 ID | 能力 |\n|---|---|\n| `rodin-gen-3d-2.5` | 文生 3D / 图生 3D |\n",
+                    "examples": [
+                      "rodin-gen-3d-2.5"
+                    ]
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "description": "3D 模型参数。下面每个示例都是完整请求体，可以直接作为调试起点。\n\n`prompt` 和 `images` 二选一。未传 `tier` 时默认 `Gen-2.5-Medium`。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `prompt` | string | 文生 3D。 |\n| `images` | array | 图生 3D，最多 5 张 HTTP URL。 |\n| `tier` | string | `Gen-2.5-Extreme-Low` / `Low` / `Medium` / `High` / `Extreme-High`。 |\n| `mesh_mode` | string | `raw` / `quad`。 |\n| `material` | string | `pbr` / `shaded` / `all` / `none`。 |\n| `file_format` | string | `glb` / `usdz` / `fbx` / `obj` / `stl`。 |\n| `face_count` | integer | 映射为上游 `quality_override`。 |\n| `quality_level` | string | 映射为上游 `quality`。 |\n| `seed` | integer | 随机种子，[0,65535]。 |\n\n---\n\n### images 结构\n\n`images` 是图片数组，每项至少包含 `url`。普通单图不要传 `view`；多视角图片才传 `view`。\n\n```json\n[{\"url\":\"https://example.com/front.png\"}]\n```\n\n```json\n[{\"url\":\"https://example.com/front.png\"},{\"url\":\"https://example.com/left.png\",\"view\":\"left\"}]\n```",
+                    "additionalProperties": true,
+                    "properties": {
+                      "prompt": {
+                        "type": "string",
+                        "description": "文生 3D。与 `images` 二选一。",
+                        "examples": [
+                          "A cute robot character with clean topology"
+                        ]
+                      },
+                      "images": {
+                        "type": "array",
+                        "description": "图生 3D，最多 5 张 HTTP URL。与 `prompt` 二选一。",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "url"
+                          ],
+                          "properties": {
+                            "url": {
+                              "type": "string",
+                              "description": "图片 URL 或 data URI Base64。"
+                            },
+                            "view": {
+                              "type": "string",
+                              "enum": [
+                                "front",
+                                "back",
+                                "left",
+                                "right",
+                                "top",
+                                "bottom",
+                                "left_front",
+                                "right_front"
+                              ],
+                              "description": "图片视角，用于多视角输入场景。"
+                            }
+                          },
+                          "x-apifox-orders": [
+                            "url",
+                            "view"
+                          ]
+                        }
+                      },
+                      "tier": {
+                        "type": "string",
+                        "enum": [
+                          "Gen-2.5-Extreme-Low",
+                          "Gen-2.5-Low",
+                          "Gen-2.5-Medium",
+                          "Gen-2.5-High",
+                          "Gen-2.5-Extreme-High"
+                        ],
+                        "description": "Rodin 生成档位，仅 `rodin-gen-3d-2.5` 支持。未传时默认 `Gen-2.5-Medium`。`metadata.tier` 优先于 `metadata.quality_level`。"
+                      },
+                      "mesh_mode": {
+                        "type": "string",
+                        "enum": [
+                          "raw",
+                          "quad"
+                        ],
+                        "description": "网格类型：`raw` / `quad`。"
+                      },
+                      "material": {
+                        "type": "string",
+                        "enum": [
+                          "pbr",
+                          "shaded",
+                          "all",
+                          "none"
+                        ],
+                        "description": "材质类型：`pbr` / `shaded` / `all` / `none`。"
+                      },
+                      "file_format": {
+                        "type": "string",
+                        "description": "输出格式：`glb` / `usdz` / `fbx` / `obj` / `stl`，默认 `glb`。",
+                        "examples": [
+                          "glb",
+                          "fbx",
+                          "mp4"
+                        ]
+                      },
+                      "face_count": {
+                        "type": "integer",
+                        "description": "目标面数，[500,2000000]，映射为上游 `quality_override`。"
+                      },
+                      "quality_level": {
+                        "type": "string",
+                        "enum": [
+                          "high",
+                          "medium",
+                          "low"
+                        ],
+                        "description": "未传 `tier` 时，`high` 映射为 `Gen-2.5-High`，其余按默认档处理。`tier` 优先。"
+                      },
+                      "seed": {
+                        "type": "integer",
+                        "description": "随机种子，[0,65535]。"
+                      }
+                    },
+                    "x-apifox-orders": [
+                      "prompt",
+                      "images",
+                      "tier",
+                      "mesh_mode",
+                      "material",
+                      "file_format",
+                      "face_count",
+                      "quality_level",
+                      "seed"
+                    ]
+                  }
+                },
+                "x-apifox-orders": [
+                  "model",
+                  "metadata"
+                ]
+              },
+              "examples": {
+                "rodin-gen-3d-2.5-image": {
+                  "summary": "rodin-gen-3d-2.5 图生 3D",
+                  "value": {
+                    "model": "rodin-gen-3d-2.5",
+                    "metadata": {
+                      "images": [
+                        {
+                          "url": "https://example.com/object.png"
+                        }
+                      ],
+                      "tier": "Gen-2.5-Medium"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "任务提交成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "3D 任务提交响应",
+                  "properties": {
+                    "task_id": {
+                      "type": "string",
+                      "description": "任务 ID，用于后续通过 `GET /v1/3d/generations/{task_id}` 查询状态。",
+                      "examples": [
+                        "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "QUEUED"
+                      ],
+                      "description": "任务初始状态，提交成功后进入队列。",
+                      "examples": [
+                        "QUEUED"
+                      ]
+                    },
+                    "object": {
+                      "type": "string",
+                      "enum": [
+                        "3d.generation"
+                      ],
+                      "description": "对象类型。",
+                      "examples": [
+                        "3d.generation"
+                      ]
+                    },
+                    "model": {
+                      "type": "string",
+                      "description": "提交时使用的模型 ID。",
+                      "examples": [
+                        "rodin-gen-3d-2.5"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "task_id",
+                    "status",
+                    "object",
+                    "model"
+                  ],
+                  "x-apifox-orders": [
+                    "task_id",
+                    "status",
+                    "object",
+                    "model"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "description": "错误信息"
+                        },
+                        "type": {
+                          "type": "string",
+                          "description": "错误类型"
+                        },
+                        "param": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "相关参数"
+                        },
+                        "code": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "错误代码"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "message",
+                        "type",
+                        "param",
+                        "code"
+                      ]
+                    }
+                  },
+                  "x-apifox-orders": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

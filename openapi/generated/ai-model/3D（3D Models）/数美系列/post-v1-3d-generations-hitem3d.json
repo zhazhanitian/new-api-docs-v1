@@ -1,0 +1,265 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "数美 3D 生成",
+    "version": "1.0.0",
+    "description": "提交 Hitem3D 图生 3D 任务。本页只放数美 Hitem3D 的模型说明。\n\n通过 `model` 指定模型，其余 3D 参数统一放入 `metadata`。提交成功后立即返回任务 ID，可通过 `GET /v1/3d/generations/{task_id}` 查询任务状态、结果文件、用量和实际扣费。\n"
+  },
+  "tags": [
+    {
+      "name": "3D（3D Models）"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "使用 Bearer Token 认证。\n格式: `Authorization: Bearer sk-xxxxxx`\n"
+      }
+    }
+  },
+  "paths": {
+    "/v1/3d/generations": {
+      "post": {
+        "tags": [
+          "3D（3D Models）"
+        ],
+        "summary": "数美 3D 生成",
+        "description": "提交 Hitem3D 图生 3D 任务。本页只放数美 Hitem3D 的模型说明。\n\n### 输入图片\n\n`images` 仅支持 HTTP URL。多视角使用 `front` / `back` / `left` / `right`。",
+        "operationId": "create3DGeneration",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "model"
+                ],
+                "description": "3D 任务提交请求。`model` 位于顶层，其余字段放入 `metadata`。",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "模型 ID。\n\n| 模型 ID | 能力 |\n|---|---|\n| `hitem3d-2-0-251223` | 图生 3D |\n",
+                    "examples": [
+                      "hitem3d-2-0-251223"
+                    ]
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "description": "3D 模型参数。下面每个示例都是完整请求体，可以直接作为调试起点。\n\n图生 3D，传 1-4 张图片。图片必须是 HTTP URL。多视角时给图片加 `view`。\n\n| 字段 | 类型 | 说明 |\n|---|---|---|\n| `images` | array | 必填，1-4 张图片。普通图生：`[{\"url\":\"https://example.com/object.jpg\"}]`。多视角：`[{\"url\":\"...front.jpg\",\"view\":\"front\"},{\"url\":\"...left.jpg\",\"view\":\"left\"}]`。格式 jpg/jpeg/png/webp，像素 < 4096×4096，大小 ≤ 10MB。|\n| `file_format` | string | 输出格式：`obj` / `glb` / `stl` / `fbx` / `usdz`，默认 `obj`。|\n| `face_count` | integer | 目标面数，[100000,2000000]，推荐 2000000。|\n| `geometry_only` | boolean | 是否只生成白模 / 纯几何；true 表示纯几何，false 表示几何+纹理。|\n| `resolution` | string | 分辨率：`1536` / `1536pro`，默认 `1536`。|\n\n多视角只使用 `front` / `back` / `left` / `right`。未传 `view` 时，图片按原数组顺序发送，不推断默认视角。\n\n请求示例：\n\n```json\n{\n  \"model\": \"hitem3d-2-0-251223\",\n  \"metadata\": {\n    \"images\": [\n      {\"url\": \"https://example.com/front.jpg\", \"view\": \"front\"},\n      {\"url\": \"https://example.com/left.jpg\", \"view\": \"left\"}\n    ],\n    \"file_format\": \"glb\",\n    \"face_count\": 2000000,\n    \"resolution\": \"1536\"\n  }\n}\n```\n\n---\n\n### images 结构\n\n`images` 是图片数组，每项至少包含 `url`。普通单图不要传 `view`；多视角图片才传 `view`。\n\n```json\n[{\"url\":\"https://example.com/front.png\"}]\n```\n\n```json\n[{\"url\":\"https://example.com/front.png\"},{\"url\":\"https://example.com/left.png\",\"view\":\"left\"}]\n```",
+                    "additionalProperties": true,
+                    "properties": {
+                      "images": {
+                        "type": "array",
+                        "description": "必填，1-4 张图片，仅支持 HTTP URL。多视角使用 `front` / `back` / `left` / `right`。格式 jpg/jpeg/png/webp，像素 < 4096×4096，大小 ≤ 10MB。",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "url"
+                          ],
+                          "properties": {
+                            "url": {
+                              "type": "string",
+                              "description": "图片 URL 或 data URI Base64。"
+                            },
+                            "view": {
+                              "type": "string",
+                              "enum": [
+                                "front",
+                                "back",
+                                "left",
+                                "right",
+                                "top",
+                                "bottom",
+                                "left_front",
+                                "right_front"
+                              ],
+                              "description": "图片视角，用于多视角输入场景。"
+                            }
+                          },
+                          "x-apifox-orders": [
+                            "url",
+                            "view"
+                          ]
+                        }
+                      },
+                      "file_format": {
+                        "type": "string",
+                        "description": "输出格式：`obj` / `glb` / `stl` / `fbx` / `usdz`，默认 `obj`。",
+                        "examples": [
+                          "glb",
+                          "fbx",
+                          "mp4"
+                        ]
+                      },
+                      "face_count": {
+                        "type": "integer",
+                        "description": "目标面数，[100000,2000000]，推荐 2000000。"
+                      },
+                      "geometry_only": {
+                        "type": "boolean",
+                        "description": "是否只生成白模 / 纯几何；true 表示纯几何，false 表示几何+纹理。"
+                      },
+                      "resolution": {
+                        "type": "string",
+                        "enum": [
+                          "1536",
+                          "1536pro"
+                        ],
+                        "description": "分辨率：`1536` / `1536pro`，默认 `1536`。"
+                      }
+                    },
+                    "x-apifox-orders": [
+                      "images",
+                      "file_format",
+                      "face_count",
+                      "geometry_only",
+                      "resolution"
+                    ]
+                  }
+                },
+                "x-apifox-orders": [
+                  "model",
+                  "metadata"
+                ]
+              },
+              "examples": {
+                "hitem3d-image": {
+                  "summary": "Hitem3D 2.0 图生 3D",
+                  "value": {
+                    "model": "hitem3d-2-0-251223",
+                    "metadata": {
+                      "images": [
+                        {
+                          "url": "https://example.com/object.jpg"
+                        }
+                      ],
+                      "file_format": "glb"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "任务提交成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "3D 任务提交响应",
+                  "properties": {
+                    "task_id": {
+                      "type": "string",
+                      "description": "任务 ID，用于后续通过 `GET /v1/3d/generations/{task_id}` 查询状态。",
+                      "examples": [
+                        "task_aehCmxJ5YUNOIQGgkhvxaco4T9P2h3Dw"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "QUEUED"
+                      ],
+                      "description": "任务初始状态，提交成功后进入队列。",
+                      "examples": [
+                        "QUEUED"
+                      ]
+                    },
+                    "object": {
+                      "type": "string",
+                      "enum": [
+                        "3d.generation"
+                      ],
+                      "description": "对象类型。",
+                      "examples": [
+                        "3d.generation"
+                      ]
+                    },
+                    "model": {
+                      "type": "string",
+                      "description": "提交时使用的模型 ID。",
+                      "examples": [
+                        "hitem3d-2-0-251223"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "task_id",
+                    "status",
+                    "object",
+                    "model"
+                  ],
+                  "x-apifox-orders": [
+                    "task_id",
+                    "status",
+                    "object",
+                    "model"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "description": "错误信息"
+                        },
+                        "type": {
+                          "type": "string",
+                          "description": "错误类型"
+                        },
+                        "param": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "相关参数"
+                        },
+                        "code": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "错误代码"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "message",
+                        "type",
+                        "param",
+                        "code"
+                      ]
+                    }
+                  },
+                  "x-apifox-orders": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
